@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { groupItems, partnerNav, studentNav } from "@/lib/nav";
+import { profiles } from "@/lib/company";
 import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -12,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       }
     }
   }
+  for (const p of profiles) paths.add(`/company/team/${p.slug}`);
   return [...paths].map((path) => ({
     url: `${site.url}${path === "/" ? "" : path}`,
     changeFrequency: "monthly",

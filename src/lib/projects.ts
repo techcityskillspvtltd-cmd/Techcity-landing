@@ -63,6 +63,8 @@ const CITY: Record<string, [number, number]> = {
   Bhopal: [23.26, 77.41],
   Meerut: [28.98, 77.71],
   Ayodhya: [26.8, 82.2],
+  Tumakuru: [13.34, 77.1],
+  Sahibabad: [28.68, 77.36],
 };
 
 const c = (name: string, length?: string): Course => ({ name, length });
@@ -101,7 +103,7 @@ export const projects: Project[] = [
   p("ongoing", "A new term with LPU", "Lovely Professional University", "Phagwara", []),
   p("ongoing", "A new term with Chitkara", "Chitkara University", "Rajpura", []),
   p("ongoing", "A new term with VSICS", "Viren Swarup Institute of Computer Studies", "Kanpur", []),
-  p("ongoing", "A first program with Lajpat Rai College", "Lajpat Rai College", undefined, []),
+  p("ongoing", "A first program with Lajpat Rai College", "Lajpat Rai College", "Sahibabad", []),
 
   /* ----------------------------------------------------------- upcoming */
   p(
@@ -254,14 +256,14 @@ export const projects: Project[] = [
     [c("Data Structures using C", "3 months"), c("Full Stack using Java", "3 months")],
   ),
   p("completed", "A data science term", "Manav Rachna University", "Faridabad", [c("Data Science", "3 months")]),
-  p("completed", "MERN Stack and machine learning", "BBS College of Engineering and Technology", "Prayagraj", [c("MERN Stack"), c("Machine Learning")], {
+  p("completed", "MERN Stack and machine learning", "BBS Group of Institutions", "Prayagraj", [c("MERN Stack"), c("Machine Learning")], {
     length: "30 days",
   }),
   p("completed", "Java and Python DSA", "Shri Vaishnav Vidyapeeth Vishwavidyalaya", "Indore", [c("Java DSA", "2 months"), c("Python DSA", "2 months")]),
   p("completed", "Machine learning", "Maharishi Markandeshwar University", "Ambala", [c("Machine Learning")], { length: "1 month" }),
-  p("completed", "Advanced DSA in C++", "SIT Bangalore", "Bengaluru", [c("Advanced DSA using C++", "40 days")]),
+  p("completed", "Advanced DSA in C++", "Siddaganga Institute of Technology", "Tumakuru", [c("Advanced DSA using C++", "40 days")]),
   p("completed", "Java DSA at IILM", "IILM University", "Greater Noida", [c("Java DSA", "1 month")]),
-  p("completed", "Java DSA at MIT Pune", "MIT Pune", "Pune", [c("Java DSA", "1 month")]),
+  p("completed", "Java DSA at MIT-WPU", "MIT World Peace University", "Pune", [c("Java DSA", "1 month")]),
   p("completed", "Object-oriented programming in C++", "Birla Institute of Technology and Science, Pilani", "Pilani", [c("OOP using C++", "1 month")]),
   p(
     "completed",
@@ -281,9 +283,9 @@ export const projects: Project[] = [
   p("completed", "Core Python", "KIET University", "Ghaziabad", [c("Core Python", "2 weeks")]),
   p("completed", "A data science with machine learning workshop", "Adhunik Group of Institutions", "Ghaziabad", [ws("Data Science using Machine Learning")]),
   p("completed", "A soft skills workshop", "Chandigarh University", "Mohali", [ws("Soft Skills")]),
-  p("completed", "A cybersecurity workshop", "IPM Engineering College", undefined, [ws("Cybersecurity")]),
+  p("completed", "A cybersecurity workshop", "Institute of Productivity and Management", undefined, [ws("Cybersecurity")]),
   p("completed", "A digital marketing workshop", "Christ University", "Bengaluru", [ws("Digital Marketing")]),
-  p("completed", "A faculty development program on smart learning", "Allen House", "Kanpur", [{ name: "Smart Learning", fdp: true }]),
+  p("completed", "A faculty development program on smart learning", "Allenhouse Group of Institutions", "Kanpur", [{ name: "Smart Learning", fdp: true }]),
 ];
 
 /** Tab order, labels and marker colours (brand tokens: amber, navy, periwinkle). */

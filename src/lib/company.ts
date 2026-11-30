@@ -163,10 +163,10 @@ export const trainers: { name: string; initials: string; city: string; track: Tr
 ];
 
 /**
- * Every trainer on the company's roster (Trainers List, November 2026), as
- * listed. The ones with a profile above are matched by name; the rest show
- * as a monogram until a photo, city and track come in. Deepak Tripathi also
- * trains, but appears with the directors.
+ * Every trainer on the company's roster (Trainers List, November 2026), in
+ * the list's order: 48 people, Deepak Tripathi (who also trains) among them.
+ * The ones with a profile above are matched by name; the rest show as a
+ * monogram until a photo, city and subjects come in (see `details` below).
  */
 export const roster: string[] = [
   "Sameer Kumar",
@@ -213,6 +213,7 @@ export const roster: string[] = [
   "Shubham Joshi",
   "Prerna",
   "Parikshit",
+  "Deepak Tripathi",
   "Eashan",
   "Priya",
   "Ayushman",
@@ -223,6 +224,114 @@ export const initialsOf = (name: string) => {
   const parts = name.split(" ");
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 };
+
+/* ------------------------------------------------------ profile pages */
+
+/**
+ * One profile page per person (/company/team/<slug>): the photo, name, role,
+ * experience, subjects, languages, location and what they do.
+ *
+ * To fill a profile in, add or edit the person's entry in `details` (by name,
+ * as on the roster). Fields left out show "Being updated" on the page.
+ * Languages default to English and Hindi until confirmed per person.
+ */
+export type Profile = {
+  slug: string;
+  name: string;
+  initials: string;
+  role: string;
+  director: boolean;
+  photo?: string;
+  track?: Track;
+  location?: string;
+  /** "5 years", "15+ years". */
+  experience?: string;
+  subjects: string[];
+  languages: string[];
+  /** One line under the name. */
+  summary?: string;
+  /** What they do at TechCity, in paragraphs. */
+  description: string[];
+};
+
+const DEFAULT_LANGUAGES = ["English", "Hindi"];
+const TRAINER_ROLE = "Technical Trainer";
+
+type Details = Partial<Pick<Profile, "photo" | "location" | "experience" | "subjects" | "languages" | "summary" | "description">>;
+
+/** Known details per trainer, from their profiles on the earlier site. */
+const details: Record<string, Details> = {
+  "Sameer Kumar": { experience: "3 years", subjects: ["Data Science", "Data Analytics"] },
+  "Anshika Bhatt": { experience: "4 years", subjects: ["AI/ML", "Java", "Software Development"] },
+  "Vineet Dubey": { subjects: ["Java", "DSA", "Python", "Machine Learning", "Data Analytics"] },
+  "Divyanshi Singh": { subjects: ["DSA", "C++", "Python", "Java", "Cybersecurity"] },
+  Ayush: { experience: "5 years", subjects: ["Generative AI", "LLMs"] },
+  "Dhruv Kumar": { experience: "5+ years", subjects: ["Data Science"] },
+  "Puja Kumari": { subjects: ["Programming", "AI/ML"] },
+};
+
+const slugOf = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+const firstName = (name: string) => name.split(" ")[0];
+
+/** The trainer's job, as TechCity runs it; true of every trainer on the roster. */
+const trainerJob = (name: string) => [
+  `As a ${TRAINER_ROLE.toLowerCase()} at TechCity Skills, ${firstName(name)} teaches inside our partner colleges' own timetables: classroom sessions, hands-on labs and project reviews, planned with the college's faculty for the semester.`,
+  "Between sessions the work carries on through TechCity's platforms: practice sets, assessments and progress the college can follow, so every batch finishes with work it built and skills it can show in placement rounds.",
+];
+
+const directorProfile = (d: (typeof directors)[number]): Profile => ({
+  slug: slugOf(d.name),
+  name: d.name,
+  initials: d.initials,
+  role: d.role,
+  director: true,
+  photo: d.photo,
+  experience: d.name === "Deepak Tripathi" ? "15+ years" : undefined,
+  subjects: d.focus.split(/, | and /).map((x) => x[0].toUpperCase() + x.slice(1)),
+  languages: DEFAULT_LANGUAGES,
+  summary: d.focus,
+  description: d.bio,
+});
+
+const trainerProfile = (name: string): Profile => {
+  const known = trainers.find((t) => t.name === name);
+  const more = details[name] ?? {};
+  return {
+    slug: slugOf(name),
+    name,
+    initials: known?.initials ?? initialsOf(name),
+    role: TRAINER_ROLE,
+    director: false,
+    photo: more.photo ?? known?.photo,
+    track: known?.track,
+    location: more.location ?? known?.city,
+    experience: more.experience,
+    subjects: more.subjects ?? [],
+    languages: more.languages ?? DEFAULT_LANGUAGES,
+    summary: more.summary ?? known?.bio,
+    description: more.description ?? trainerJob(name),
+  };
+};
+
+export const directorProfiles: Profile[] = directors.map(directorProfile);
+
+/** All 48 trainers, in roster order; a director on the roster links to their director profile. */
+export const trainerProfiles: Profile[] = roster.map(
+  (name) => directorProfiles.find((d) => d.name === name) ?? trainerProfile(name),
+);
+
+/** Every profile page: the directors, then each trainer once. */
+export const profiles: Profile[] = [
+  ...directorProfiles,
+  ...trainerProfiles.filter((p) => !p.director),
+];
+
+export const profileBySlug = (slug: string) => profiles.find((p) => p.slug === slug);
 
 /* ----------------------------------------------------- student stories */
 

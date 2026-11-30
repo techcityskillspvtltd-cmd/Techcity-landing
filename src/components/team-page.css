@@ -116,6 +116,9 @@
   backdrop-filter: blur(8px);
   box-shadow: 0 1px 2px rgb(6 27 49 / 0.08);
 }
+.tm-portrait__tag {
+  white-space: nowrap;
+}
 .tm-portrait__tag i {
   width: 6px;
   height: 6px;
@@ -413,50 +416,288 @@
   }
 }
 
-/* The full roster (#roster): every trainer as a ruled row of monogram + name. */
-.tm-face[data-size="lg"] {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  margin-left: 0;
-  font-size: 13px;
-  box-shadow: none;
-}
-.tm-roster-list {
+/* ---------------------------------------------------------------
+   Trainer cards (#trainers and "More of the team"): a ruled grid of
+   cards, each a link to the person's profile. The portrait is square
+   here; on hover it lifts, the rings drift and the arrow slides in.
+   --------------------------------------------------------------- */
+.tm-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
   border-top: 1px solid var(--line);
 }
-.tm-roster-list__item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 20px;
+.tm-cards > li {
   box-shadow:
     1px 0 0 var(--line),
     0 1px 0 var(--line);
-  transition: background-color 300ms var(--ease-out);
-}
-.tm-roster-list__item:hover {
-  background: var(--surface-subdued);
 }
 @media (min-width: 768px) {
-  .tm-roster-list {
+  .tm-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
-  .tm-roster-list {
+  .tm-cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .tm-roster-list__item {
-    padding: 18px 24px;
+}
+.tm-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 14px 20px;
+  background: var(--bg);
+  outline: none;
+  transition: background-color 300ms var(--ease-out);
+}
+@media (min-width: 640px) {
+  .tm-card {
+    padding: 20px 20px 26px;
   }
 }
+.tm-card:hover {
+  background: var(--surface-subdued);
+}
+.tm-card:focus-visible {
+  box-shadow: inset var(--focus-ring);
+}
+.tm-card .tm-portrait {
+  aspect-ratio: 1 / 1;
+  transition:
+    transform 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out);
+}
+.tm-card:hover .tm-portrait {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgb(6 27 49 / 0.06),
+    0 18px 30px -18px rgb(28 37 125 / 0.45);
+}
+.tm-card:hover .tm-portrait__rings {
+  transform: scale(1.08);
+}
+.tm-card__body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 14px;
+}
+.tm-card__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.tm-card__arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--surface);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+}
+.tm-card:hover .tm-card__arrow,
+.tm-card:focus-visible .tm-card__arrow {
+  opacity: 1;
+  transform: none;
+}
+.tm-card__meta {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.tm-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.tm-card__chips .tm-chip {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+/* A director on the roster: a quiet amber edge so they read as leadership. */
+.tm-card[data-director] .tm-card__meta {
+  color: #a35f0c;
+  font-weight: 500;
+}
+@media (hover: none) {
+  .tm-card__arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Directors: two large feature cards on a dotted panel. ------------- */
+.tm-leads {
+  display: grid;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 16px;
+  padding: 0 20px 40px;
+}
+@media (min-width: 1024px) {
+  .tm-leads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 0 40px 56px;
+  }
+}
+.tm-lead {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 60px -40px rgb(28 37 125 / 0.45);
+  transition:
+    transform 400ms var(--ease-out),
+    box-shadow 400ms var(--ease-out);
+}
+.tm-lead::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, var(--g-navy), var(--g-periwinkle) 55%, var(--g-amber));
+}
+.tm-lead:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 36px 70px -40px rgb(28 37 125 / 0.6);
+}
+.tm-lead:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (min-width: 640px) {
+  .tm-lead {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px;
+  }
+}
+.tm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--g-navy);
+  align-self: flex-start;
+}
+.tm-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--g-amber);
+}
+/* On a trainer's profile the badge is quieter. */
+.tm-badge:not([data-director]) {
+  color: var(--g-indigo);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.tm-badge:not([data-director]) i {
+  background: var(--g-periwinkle);
+}
+
+/* Profile page. ------------------------------------------------------ */
+.tm-profile__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 32px 20px;
+}
+.tm-profile__art .tm-portrait {
+  width: min(100%, 340px);
+  box-shadow:
+    inset 0 0 0 1px rgb(6 27 49 / 0.06),
+    0 40px 80px -40px rgb(28 37 125 / 0.5);
+}
+.tm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.tm-facts__cell {
+  padding: 22px 20px 26px;
+  box-shadow:
+    1px 0 0 var(--line),
+    0 1px 0 var(--line);
+}
+@media (min-width: 1024px) {
+  .tm-facts {
+    grid-template-columns: 1fr 1.6fr 1fr 1fr;
+  }
+  .tm-facts__cell {
+    padding: 28px 40px 32px;
+    box-shadow: 1px 0 0 var(--line);
+  }
+}
+.tm-facts dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.tm-facts dd {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.tm-about {
+  display: grid;
+  gap: 20px;
+  padding: 48px 20px 56px;
+}
+@media (min-width: 1024px) {
+  .tm-about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 40px;
+    padding: 72px 40px 80px;
+  }
+}
+.tm-about__p {
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text-soft);
+}
+.tm-about__p + .tm-about__p {
+  margin-top: 16px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .tm-roster-list__item {
+  .tm-card,
+  .tm-card .tm-portrait,
+  .tm-card__arrow,
+  .tm-lead {
     transition: none;
   }
 }
