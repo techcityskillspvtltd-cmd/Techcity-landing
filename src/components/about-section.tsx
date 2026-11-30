@@ -6,6 +6,7 @@ import { InView } from "@/components/in-view";
 import { NumberTicker } from "@/components/number-ticker";
 import { C } from "@/components/program-bento";
 import { container } from "@/lib/layout";
+import { figures } from "@/lib/site";
 
 /**
  * About: a ruled grid that tells the story and shows the numbers together.
@@ -57,10 +58,10 @@ const chapters: Chapter[] = [
 ];
 
 const stats: Stat[] = [
-  { value: "30+", label: "Partner colleges", context: "Universities and institutes across north India." },
-  { value: "50+", label: "Industry partners", context: "Companies that help shape what we teach." },
-  { value: "40+", label: "Faculty & trainers", context: "Practitioners who teach on campus and online." },
-  { value: "10K+", label: "Students mentored", context: "Across every partner campus, and counting." },
+  { value: figures.colleges, label: "Partner colleges", context: "Universities and institutes across north India." },
+  { value: figures.industry, label: "Industry partners", context: "Companies that help shape what we teach." },
+  { value: figures.trainers, label: "Faculty & trainers", context: "Practitioners who teach on campus and online." },
+  { value: figures.students, label: "Students mentored", context: "Across every partner campus, and counting." },
 ];
 
 export function AboutSection() {

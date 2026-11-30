@@ -49,6 +49,7 @@
     0 30px 60px -30px color-mix(in srgb, var(--accent) 28%, transparent);
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);                       /* entrances: quick start, long soft landing */
 
   /* Brand gradient ramp: navy → periwinkle → near-white → amber. */
   --g-navy: #1C257D;
@@ -589,10 +590,175 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 1.2s var(--ease-out);
+  transform: scale(1.06);
+  transition:
+    opacity 1.4s var(--ease-reveal),
+    transform 2.8s var(--ease-reveal);
 }
 .hero-city-canvas.is-ready {
   opacity: 1;
+  transform: none;
+}
+/* Hero headline words (components/motion/hero-intro). */
+.hero-word {
+  display: inline-block;
+}
+
+/* ---------------------------------------------------------------
+   Home loader (components/motion/site-loader). A white sheet on the
+   page's own guide lines; the mark's three towers rise from a ground
+   line, the name follows, a hairline bar fills while the city loads.
+   The build-in is plain CSS so it plays from the first paint.
+   --------------------------------------------------------------- */
+html:has(.site-loader:not(.is-leaving)) {
+  overflow: hidden;
+}
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg);
+}
+.site-loader.is-leaving {
+  pointer-events: none;
+}
+.site-loader__guides {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1266px;
+  border-inline: 1px solid var(--line);
+  pointer-events: none;
+}
+/* The rule under the navbar, as on every page. */
+.site-loader__guides::before {
+  content: "";
+  position: absolute;
+  top: 64px;
+  left: -50vw;
+  right: -50vw;
+  border-top: 1px solid var(--line);
+}
+.site-loader__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.site-loader__mark {
+  position: relative;
+  width: 64px;
+  aspect-ratio: 288 / 290;
+  overflow: hidden;
+}
+.site-loader__mark img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(104%);
+  animation: loader-rise 0.95s var(--ease-reveal) forwards;
+  user-select: none;
+}
+.site-loader__ground {
+  display: block;
+  width: 132px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent) 35%, transparent) 30%,
+    color-mix(in srgb, var(--accent) 35%, transparent) 70%,
+    transparent
+  );
+  transform: scaleX(0);
+  animation: loader-ground 0.8s var(--ease-reveal) forwards;
+}
+.site-loader__name {
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.site-loader__name span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(8px);
+  animation: loader-word 0.8s var(--ease-reveal) forwards;
+}
+.site-loader__name span:nth-child(1) {
+  animation-delay: 0.55s;
+}
+.site-loader__name span:nth-child(2) {
+  animation-delay: 0.64s;
+}
+.site-loader__bar {
+  margin-top: 18px;
+  width: 96px;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--line);
+  opacity: 0;
+  animation: loader-fade 0.6s ease 0.75s forwards;
+}
+.site-loader__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+@keyframes loader-rise {
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes loader-ground {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes loader-word {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes loader-fade {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-loader *,
+  .site-loader *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+  .hero-city-canvas {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Scroll reveal (components/motion/scroll-reveal). Each page's hero copy
+   is hidden from the first paint until the script plays it in; keep this
+   selector in step with INTRO there. Everything else is hidden by the
+   script itself, and only once it is below the fold.
+   --------------------------------------------------------------- */
+html[data-rv-on]
+  main
+  :is(h1, h1 ~ p, h1 ~ [class*="actions"], .pp-hero-copy > *, .pp-hero__picture):not([data-rv]):not(
+    [data-reveal-skip] *
+  ) {
+  opacity: 0;
 }
 /* Top: whitens behind the copy. Bottom: fades the city into the white page. */
 .hero-veil {

@@ -5,6 +5,7 @@ import { PageHero, SectionHead } from "@/components/page-blocks";
 import { BACKDROPS, Portrait, TeamHero } from "@/components/team-page";
 import { directors, trainers, TRACK_TINT, type Track } from "@/lib/company";
 import { container } from "@/lib/layout";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -32,8 +33,8 @@ export default function Page() {
         stats={[
           { value: "2", label: "Directors and co-founders" },
           { value: "15+", label: "Years of leadership" },
-          { value: "40+", label: "Faculty & trainers" },
-          { value: "10K+", label: "People mentored" },
+          { value: figures.trainers, label: "Faculty & trainers" },
+          { value: figures.students, label: "People mentored" },
         ]}
         picture={<TeamHero directors={directors} trainers={trainers} tracks={tracks} />}
         actions={

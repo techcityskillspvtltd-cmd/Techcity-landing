@@ -9,7 +9,7 @@ import { Journey, ProjectShowcase, StackList, StoriesSpotlight } from "@/compone
 import { ProfileScene } from "@/components/students/stack-scenes";
 import { studentStories } from "@/lib/company";
 import { container } from "@/lib/layout";
-import { signupUrl } from "@/lib/site";
+import { figures, signupUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "For students",
@@ -52,9 +52,9 @@ export default function StudentsHome() {
         <div className={`${container} border-x border-b border-line`}>
           <InView className="pp-stats" threshold={0.4}>
             {[
-              { value: "10K+", label: "Students mentored" },
+              { value: figures.students, label: "Students mentored" },
               { value: "12,000+", label: "Sessions taught" },
-              { value: "30+", label: "Partner colleges" },
+              { value: figures.colleges, label: "Partner colleges" },
               { value: "5", label: "Apps on one account" },
             ].map((s, i) => (
               <div key={s.label} className="pp-stats__cell">

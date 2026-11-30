@@ -1,12 +1,26 @@
+/**
+ * The headline figures, in one place. The About section, every page's stats
+ * row, the meta description and the share (OG) image all read from here, so
+ * changing a number here changes it everywhere, the share image included.
+ */
+export const figures = {
+  colleges: "30+",
+  industry: "50+",
+  trainers: "40+",
+  students: "10K+",
+} as const;
+
 export const site = {
   name: "TechCity Skills",
   legalName: "TechCity Skills Pvt. Ltd.",
   url: "https://techcityskills.com",
-  tagline: "Industry-aligned skilling for modern tech careers",
-  description:
-    "Partnering with universities to deliver an integrated suite of skilling solutions, from classrooms to careers.",
+  /** Short line for the browser tab title (keep the full title under ~70 characters). */
+  tagline: "Industry-aligned skilling that gets students hired",
+  /** The home page hero line, used as the heading on the share (OG) image. */
+  headline: "Industry-aligned skilling that makes students stand out, get hired and grow.",
+  description: `Programs, trainers and platforms that take college students from classroom to career, built with ${figures.industry} industry partners across ${figures.colleges} partner colleges.`,
   longDescription:
-    "TechCity Skills runs inside colleges, with their faculty, so students leave able to join a team. Lab-first programs, on-campus trainers, faculty development, placement preparation and platforms for colleges, built with 50+ industry partners across 30+ partner colleges.",
+    `TechCity Skills runs inside colleges, with their faculty, so students stand out, get hired and grow. Programs from classroom to career, on-campus trainers, faculty development, placement preparation and five learning platforms, built with ${figures.industry} industry partners and ${figures.trainers} faculty and trainers across ${figures.colleges} partner colleges, with ${figures.students} students mentored.`,
   email: "techcityskillspvt.ltd@gmail.com",
   phone: "+91 96506 57821",
   phoneE164: "+919650657821",

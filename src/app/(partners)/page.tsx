@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AboutSection } from "@/components/about-section";
 import { HeroCity } from "@/components/hero-city";
 import { HoverArrow } from "@/components/hover-arrow";
+import { HeroIntro } from "@/components/motion/hero-intro";
+import { SiteLoader } from "@/components/motion/site-loader";
 import { ProgramBento } from "@/components/program-bento";
 import { ProductScroll } from "@/components/product-scroll";
 import { TestimonialsGrid } from "@/components/testimonials-grid";
@@ -10,11 +12,14 @@ import { ProjectsGlobe } from "@/components/projects-globe";
 import { container } from "@/lib/layout";
 import { colleges, industry } from "@/lib/partners";
 import { projects } from "@/lib/projects";
+import { site } from "@/lib/site";
 
 export default function Home() {
   return (
     <main className="overflow-x-clip">
-      <section className="relative mt-16 border-t border-line">
+      {/* Covers the page until the 3D city below has drawn, then hands over to the headline. */}
+      <SiteLoader />
+      <section className="relative mt-16 border-t border-line" data-reveal-skip>
         {/* Full-bleed: the city spans the whole page width; the copy lines up with the navbar logo (container + 26px). */}
         <div className="relative h-[640px] overflow-hidden sm:h-[clamp(640px,calc(100svh-64px),900px)]">
           {/* The city: campus (left) → TechCity hub → industry (right), trams carrying students across. */}
@@ -23,15 +28,16 @@ export default function Home() {
 
           <div className={`${container} relative h-full`}>
             <div className="hero-copy absolute inset-x-0 top-0 z-10 pt-12 pr-5 pl-[26px] sm:pt-16 lg:pt-[72px]">
-              <h1 className="max-w-[760px] text-[clamp(34px,4.4vw,58px)] leading-[1.06] font-normal tracking-[-0.035em] text-text">
-                Industry-aligned skilling that makes students stand out, get hired and grow.
-              </h1>
-              <div className="mt-8">
+              {/* Plays in word by word once the loader lifts (components/motion/hero-intro). */}
+              <HeroIntro
+                headline={site.headline}
+                className="max-w-[760px] text-[clamp(34px,4.4vw,58px)] leading-[1.06] font-normal tracking-[-0.035em] text-text"
+              >
                 <a href="#partner" className="btn btn-primary btn-lg">
                   Partner with us
                   <HoverArrow />
                 </a>
-              </div>
+              </HeroIntro>
             </div>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { StudentHero } from "@/components/students/blocks";
 import { StudentStoriesWall } from "@/components/students/stories-wall";
 import { STORY_TINT, studentStories } from "@/lib/company";
 import { container } from "@/lib/layout";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Student stories",
@@ -66,8 +67,8 @@ export default function Page() {
         <div className={`${container} border-x border-b border-line`}>
           <InView className="pp-stats" threshold={0.4}>
             {[
-              { value: "10K+", label: "Students mentored" },
-              { value: "30+", label: "Partner colleges" },
+              { value: figures.students, label: "Students mentored" },
+              { value: figures.colleges, label: "Partner colleges" },
               { value: "12,000+", label: "Sessions taught" },
               { value: String(studentStories.length), label: "Stories here" },
             ].map((s, i) => (

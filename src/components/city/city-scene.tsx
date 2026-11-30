@@ -226,6 +226,22 @@ function City({ lite, still }: { lite: boolean; still: boolean }) {
   );
 }
 
+/**
+ * Calls onReady once the scene has actually drawn a few frames: by then the
+ * shaders and post-processing have compiled, so the city appears without a
+ * stutter. (onCreated fires before any of that.)
+ */
+function FirstFrames({ count, onReady }: { count: number; onReady?: () => void }) {
+  const frames = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === count) onReady?.();
+    else if (frames.current < count) invalidate(); // keep drawing in on-demand mode
+  });
+  return null;
+}
+
 export default function CityScene({ active = true, onReady }: { active?: boolean; onReady?: () => void }) {
   const [env] = useState(() => {
     if (typeof window === "undefined") return { lite: false, still: false };
@@ -241,8 +257,8 @@ export default function CityScene({ active = true, onReady }: { active?: boolean
       frameloop={active && !env.still ? "always" : "demand"}
       camera={{ fov: 32, near: 1, far: 2000, position: CAM_BASE.toArray() }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
-      onCreated={() => onReady?.()}
     >
+      <FirstFrames count={env.still ? 1 : 3} onReady={onReady} />
       <City lite={env.lite} still={env.still} />
       {env.lite ? (
         <EffectComposer multisampling={0}>

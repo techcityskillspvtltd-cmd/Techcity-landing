@@ -102,7 +102,7 @@ export function StoryScroll() {
   }, []);
 
   return (
-    <div className="ss">
+    <div className="ss" data-reveal-skip>
       <div className="ss__chapters">
         {chapters.map((c, i) => (
           <section

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HoverArrow } from "@/components/hover-arrow";
 import { SectionHero } from "@/components/section-hero";
 import { groupItems, partnerNav } from "@/lib/nav";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Company",
@@ -37,10 +38,10 @@ export default function Page() {
           links: groupItems(company).map((i) => ({ label: i.label, href: i.href, description: i.description, icon: i.icon })),
         }}
         stats={[
-          { value: "30+", label: "Partner colleges" },
-          { value: "10K+", label: "Students mentored" },
-          { value: "40+", label: "Faculty and trainers" },
-          { value: "50+", label: "Industry partners" },
+          { value: figures.colleges, label: "Partner colleges" },
+          { value: figures.students, label: "Students mentored" },
+          { value: figures.trainers, label: "Faculty and trainers" },
+          { value: figures.industry, label: "Industry partners" },
         ]}
       />
       <div aria-hidden="true" className="relative -mt-px border-t border-line" />

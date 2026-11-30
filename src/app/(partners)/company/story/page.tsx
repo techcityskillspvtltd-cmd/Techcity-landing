@@ -8,6 +8,7 @@ import { StoryGallery } from "@/components/story-gallery";
 import { StoryScroll } from "@/components/story-scroll";
 import { container } from "@/lib/layout";
 import "@/components/story-page.css";
+import { figures as siteFigures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Our story",
@@ -30,10 +31,10 @@ const beats = [
 ];
 
 const figures = [
-  { value: "30+", label: "Partner colleges" },
-  { value: "10K+", label: "Students mentored" },
-  { value: "40+", label: "Faculty and trainers" },
-  { value: "50+", label: "Industry partners" },
+  { value: siteFigures.colleges, label: "Partner colleges" },
+  { value: siteFigures.students, label: "Students mentored" },
+  { value: siteFigures.trainers, label: "Faculty and trainers" },
+  { value: siteFigures.industry, label: "Industry partners" },
 ];
 
 export default function Page() {

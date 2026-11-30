@@ -39,7 +39,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export function ProductScroll() {
   return (
-    <section id="products" className="products-light scroll-mt-16">
+    <section id="products" className="products-light scroll-mt-16" data-reveal-skip>
       <DesktopScroll />
       <MobileList />
     </section>

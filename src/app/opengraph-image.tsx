@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { site } from "@/lib/site";
+import { figures, site } from "@/lib/site";
 
-export const alt = `${site.name}: ${site.tagline}`;
+export const alt = `${site.name}: ${site.headline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -24,18 +24,20 @@ async function loadGoogleFont(family: string, weight: number, text: string) {
 // Brand palette (CSS variables aren't available inside ImageResponse).
 const c = { bg: "#FFFFFF", text: "#061B31", muted: "#64748D", accent: "#1C257D", highlight: "#F59E0B" };
 
+const domain = new URL(site.url).host;
+
 const stats = [
-  ["30+", "partner colleges"],
-  ["50+", "industry partners"],
-  ["10K+", "students mentored"],
+  [figures.colleges, "partner colleges"],
+  [figures.industry, "industry partners"],
+  [figures.students, "students mentored"],
 ] as const;
 
 export default async function OpengraphImage() {
   const logo = await readFile(join(process.cwd(), `public${site.logo}`));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
-  const headingText = `${site.name}${site.tagline}${stats.map((s) => s[0]).join("")}`;
-  const bodyText = `${site.description}${stats.map((s) => s[1]).join("")}techcityskills.com`;
+  const headingText = `${site.name}${site.headline}${stats.map((s) => s[0]).join("")}`;
+  const bodyText = `${stats.map((s) => s[1]).join("")}${domain}`;
   const [interSemibold, inter] = await Promise.all([
     loadGoogleFont("Inter", 600, headingText),
     loadGoogleFont("Inter", 500, bodyText),
@@ -66,21 +68,18 @@ export default async function OpengraphImage() {
           <img src={logoSrc} width={290} height={70} alt="" />
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div
-            style={{
-              fontSize: 68,
-              fontWeight: 600,
-              lineHeight: 1.08,
-              letterSpacing: "-0.03em",
-              maxWidth: 980,
-            }}
-          >
-            {site.tagline}
-          </div>
-          <div style={{ fontSize: 28, color: c.muted, maxWidth: 900, lineHeight: 1.4 }}>
-            {site.description}
-          </div>
+        {/* The home page hero line; the stats row below carries the numbers, so no description here. */}
+        <div
+          style={{
+            display: "flex",
+            fontSize: 66,
+            fontWeight: 600,
+            lineHeight: 1.1,
+            letterSpacing: "-0.03em",
+            maxWidth: 1000,
+          }}
+        >
+          {site.headline}
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
@@ -92,7 +91,7 @@ export default async function OpengraphImage() {
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 22, color: c.muted }}>techcityskills.com</div>
+          <div style={{ fontSize: 22, color: c.muted }}>{domain}</div>
         </div>
       </div>
     ),

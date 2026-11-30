@@ -9,6 +9,7 @@ import { StoryColumns } from "@/components/testimonials-page";
 import { studentStories } from "@/lib/company";
 import { container } from "@/lib/layout";
 import { partnerStories } from "@/lib/partner-stories";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Testimonials",
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
 };
 
 const results = [
-  { value: "10K+", label: "Students mentored across partner campuses" },
-  { value: "30+", label: "Partner colleges teaching with us" },
+  { value: figures.students, label: "Students mentored across partner campuses" },
+  { value: figures.colleges, label: "Partner colleges teaching with us" },
   { value: "12,000+", label: "Sessions taught inside college timetables" },
   { value: "150+", label: "Workshops run with faculty and students" },
 ];
