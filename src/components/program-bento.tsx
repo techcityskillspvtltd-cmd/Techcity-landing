@@ -12,6 +12,7 @@ import { NumberTicker } from "@/components/number-ticker";
 import { InView } from "@/components/in-view";
 import { programHref } from "@/lib/program-pages";
 import { programBento, type BentoProgram, type BentoSize } from "@/lib/programs";
+import { figures } from "@/lib/site";
 
 /**
  * Programs bento grid. Every card shares one frame: an icon tile and audience
@@ -253,7 +254,7 @@ function PlacingStat() {
       <span className="bento-stat__lead">Placement network</span>
       <span className="bento-stat__row">
         <span className="bento-stat__num">
-          <NumberTicker value="50+" />
+          <NumberTicker value={figures.industry} />
         </span>
         <span className="bento-stat__label">industry partners</span>
       </span>

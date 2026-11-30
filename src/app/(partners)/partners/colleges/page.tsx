@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { PartnerDirectory, type DirectoryEntry } from "@/components/partner-directory";
 import { partnerStories } from "@/lib/partner-stories";
 import { colleges, states } from "@/lib/partners";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "College partners",
-  description: `TechCity Skills works inside ${colleges.length} colleges and universities across north India, with their faculty, so every student leaves ready to join a team.`,
+  description: `TechCity Skills works inside ${figures.colleges} colleges and universities across India, with their faculty, so every student leaves ready to join a team.`,
   alternates: { canonical: "/partners/colleges" },
 };
 
@@ -18,9 +19,10 @@ const storyFor = (name: string) => {
 const entries: DirectoryEntry[] = colleges.map((c) => ({
   name: c.name,
   logo: c.src,
-  eyebrow: [c.city, c.kind.label, c.founded && `Since ${c.founded}`].filter(Boolean).join(" · "),
+  short: c.short,
+  eyebrow: [c.city ?? "Campus to be confirmed", c.kind.label, c.founded && `Since ${c.founded}`].filter(Boolean).join(" · "),
   fact: c.fact,
-  group: c.state,
+  group: c.state ?? "other",
   href: storyFor(c.name),
 }));
 
@@ -28,9 +30,9 @@ export default function Page() {
   return (
     <PartnerDirectory
       crumb="Colleges"
-      lead={`${colleges.length} colleges teach with us,`}
+      lead={`${figures.colleges} colleges teach with us,`}
       rest="inside their own timetables."
-      body={`Universities and institutes across ${states.slice(0, -1).join(", ")} and ${states[states.length - 1]}, with their own faculty in the room.`}
+      body={`Universities and institutes in ${states.length} states, from Punjab to Karnataka, with their own faculty in the room.`}
       actions={[
         { label: "Partner with us", href: "#partner" },
         { label: "Read their stories", href: "/company/testimonials#stories" },

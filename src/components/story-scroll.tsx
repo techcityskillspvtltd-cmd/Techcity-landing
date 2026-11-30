@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { states } from "@/lib/partners";
+import { figures } from "@/lib/site";
 
 /*
  * How TechCity started and grew, told in chapters, after the scrolling
@@ -55,8 +57,8 @@ const chapters: Chapter[] = [
   },
   {
     title: "Campus by campus",
-    body: "Then Echelon in Faridabad, KCNIT in Banda and MMU in Ambala, many of them far from the cities where training usually happens. Each college chose its own tracks, from full stack and AI/ML to data, cloud and aptitude.",
-    note: "Today: 30+ partner colleges and 50+ industry partners across north India.",
+    body: "Then Echelon in Faridabad, KCNIT in Banda and MMU in Ambala, many of them far from the cities where training usually happens, and later LPU, Chitkara, BITS Pilani and Christ University. Each college chose its own tracks, from DSA and full stack to AI/ML, data, cloud and digital marketing.",
+    note: `Today: ${figures.colleges} partner colleges in ${states.length} states, and ${figures.industry} industry partners.`,
     image: {
       src: "/story/chapters/4.webp",
       alt: "A student walks a winding path that links one college campus to the next, each marked with a pin.",
@@ -73,7 +75,7 @@ const chapters: Chapter[] = [
   },
   {
     title: "Still one batch at a time",
-    body: "More than 10,000 students mentored by 40+ faculty and trainers, across 12,000+ sessions. The work is still local and still done in the room, one college and one batch at a time. That is the point.",
+    body: `${figures.studentsFull} students mentored by ${figures.trainers} faculty and trainers, across 12,000+ sessions. The work is still local and still done in the room, one college and one batch at a time. That is the point.`,
     note: "The next batch could be at your college.",
     image: {
       src: "/story/chapters/6.webp",

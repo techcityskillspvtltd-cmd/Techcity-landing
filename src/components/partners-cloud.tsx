@@ -1,7 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- local, pre-trimmed logo files */
+ 
 import { useState, type CSSProperties } from "react";
+import { PartnerMark } from "@/components/partner-mark";
 import { colleges, industry } from "@/lib/partners";
 
 /**
@@ -74,7 +75,7 @@ export function PartnersCloud() {
           {tab.rows.map((r, i) => (
             <li key={r.name} className="partners-wall__cell" style={{ "--i": i } as CSSProperties}>
               <span className="partners-wall__logo">
-                <img src={r.src} alt="" loading="lazy" decoding="async" />
+                <PartnerMark src={r.src} name={r.name} short={r.short} />
               </span>
               <span className="mt-auto block pt-5">
                 <span className="line-clamp-2 block text-[14px] leading-[1.4] font-medium text-text">{r.name}</span>

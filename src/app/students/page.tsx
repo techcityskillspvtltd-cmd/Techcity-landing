@@ -43,7 +43,7 @@ export default function StudentsHome() {
             </Link>
           </>
         }
-        below={<Proof names={studentStories.slice(0, 5).map((s) => s.name)} line="10,000+ students learning with TechCity" />}
+        below={<Proof names={studentStories.slice(0, 5).map((s) => s.name)} line={`${figures.studentsFull} students learning with TechCity`} />}
         picture={<ProfileScene />}
       />
 

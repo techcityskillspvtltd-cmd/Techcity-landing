@@ -5,9 +5,13 @@
  */
 export const figures = {
   colleges: "30+",
-  industry: "50+",
-  trainers: "40+",
-  students: "10K+",
+  industry: "15+",
+  trainers: "100+",
+  students: "15K+",
+  /** The same student figure written out, for sentences. */
+  studentsFull: "15,000+",
+  /** Subjects taught on campus. */
+  subjects: "35+",
 } as const;
 
 export const site = {
@@ -26,7 +30,18 @@ export const site = {
   phoneE164: "+919650657821",
   logo: "/techcity-logo-bold.png",
   themeColor: "#FFFFFF",
-  areaServed: ["Delhi NCR", "Faridabad", "Noida", "Lucknow", "Ambala", "Haryana", "Uttar Pradesh", "Punjab", "Bihar"],
+  areaServed: [
+    "Delhi NCR",
+    "Uttar Pradesh",
+    "Haryana",
+    "Punjab",
+    "Rajasthan",
+    "Uttarakhand",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Karnataka",
+    "Bihar",
+  ],
   products: [
     { name: "Setu", description: "Learning management for colleges", url: "https://setu.techcityskills.com" },
     { name: "Marg", description: "Learning paths and roadmaps", url: "https://marg.techcityskills.com" },

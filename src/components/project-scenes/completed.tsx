@@ -10,13 +10,13 @@ import './completed.css'
 // on its tracks; the weekly assessment line draws in left to right while the
 // average rolls from week 1's 52% to 84%. Plays once.
 //
-// Real strings: the campus, the program, Completed and its date, the four
-// tracks (from the project). The scores are illustrative.
+// Real strings: the campus, the program, Completed and its date, four of its
+// courses (from the project). The scores are illustrative.
 
 type S = { show: boolean; score: number }
 
 const WEEKS = [52, 55, 54, 60, 63, 62, 68, 71, 74, 73, 79, 84]
-const TRACKS = ['Data Analytics', 'Aptitude', 'Power BI', 'Excel']
+const TRACKS = ['Data Analytics and ML', 'Power BI', 'Prompt Engineering', 'Advanced Excel']
 
 const initial: S = { show: false, score: 52 }
 const poster: S = { show: true, score: 84 }

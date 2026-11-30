@@ -1,13 +1,16 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- local, pre-trimmed logo files */
+ 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { HoverArrow } from "@/components/hover-arrow";
+import { PartnerMark } from "@/components/partner-mark";
 
 export type DirectoryEntry = {
   name: string;
-  logo: string;
+  logo?: string;
+  /** Short name for the tile while there is no logo file. */
+  short?: string;
   /** Small line above the name: place and type, or what the company does. */
   eyebrow: string;
   /** One sourced line under the name. */
@@ -57,7 +60,7 @@ function Card({ entry }: { entry: DirectoryEntry }) {
     <>
       <span className="pd-card__art">
         <span className="pd-card__logo">
-          <img src={entry.logo} alt={`${entry.name} logo`} loading="lazy" decoding="async" />
+          <PartnerMark src={entry.logo} name={entry.name} short={entry.short} alt={`${entry.name} logo`} />
         </span>
       </span>
       <span className="pd-card__body">

@@ -76,6 +76,11 @@
 }
 @media (min-width: 768px) {
   .pj-list {
+    grid-template-columns: repeat(var(--cols-md, 2), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .pj-list {
     grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
   }
 }
@@ -203,5 +208,102 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+
+/* Project cards: college and length on one line, the city under it, the
+   title, then up to four course chips; the rest fold behind "+N more". */
+.pj-card {
+  display: flex;
+  flex-direction: column;
+}
+.pj-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.pj-card__head .pj-card__where {
+  min-width: 0;
+}
+.pj-card__when {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pj-card__city {
+  margin-top: 2px;
+  padding-left: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.pj-list .pj-card__title {
+  margin-top: 14px;
+  font-size: clamp(18px, 1.5vw, 20px);
+}
+.pj-card__courses {
+  padding-top: 18px;
+}
+.pj-card__empty {
+  padding-top: 18px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.pj-more {
+  margin-top: 10px;
+}
+.pj-more summary {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition: background-color 200ms var(--ease-out);
+}
+.pj-more summary::-webkit-details-marker {
+  display: none;
+}
+.pj-more summary:hover {
+  background: var(--surface);
+}
+.pj-more summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.pj-more__close,
+.pj-more[open] .pj-more__open {
+  display: none;
+}
+.pj-more[open] .pj-more__close {
+  display: inline;
+}
+.pj-more__list {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pj-more__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .pj-list .pj-card {
+    padding: 28px 32px 30px;
   }
 }

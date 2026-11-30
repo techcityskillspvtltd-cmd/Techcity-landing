@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- local portrait files */
 import type { CSSProperties } from "react";
+import { figures } from "@/lib/site";
 import "./team-page.css";
 
 /*
@@ -59,10 +60,22 @@ export function Portrait({
   );
 }
 
-/** A small round monogram, for the roster's facepile. */
-function Face({ initials, photo, backdrop, name }: { initials: string; photo?: string; backdrop: Backdrop; name: string }) {
+/** A small round monogram, for the roster's facepile and the full roster list. */
+export function Face({
+  initials,
+  photo,
+  backdrop,
+  name,
+  size,
+}: {
+  initials: string;
+  photo?: string;
+  backdrop: Backdrop;
+  name: string;
+  size?: "lg";
+}) {
   return (
-    <span className="tm-face" data-backdrop={backdrop} title={name}>
+    <span className="tm-face" data-backdrop={backdrop} data-size={size} title={size ? undefined : name}>
       {photo ? <img src={photo} alt="" /> : initials}
     </span>
   );
@@ -104,7 +117,7 @@ export function TeamHero({
               <Face key={t.name} name={t.name} initials={t.initials} photo={t.photo} backdrop={BACKDROPS[(i + 2) % BACKDROPS.length]} />
             ))}
           </span>
-          <span className="tm-roster__count">40+ trainers</span>
+          <span className="tm-roster__count">{figures.trainers} trainers</span>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line pt-3.5">
           {tracks.map((t) => (

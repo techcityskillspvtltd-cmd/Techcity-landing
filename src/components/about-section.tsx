@@ -14,10 +14,10 @@ import { figures } from "@/lib/site";
  * stat tiles (one big number, a label, one line of context) in a checkerboard,
  * so no tile sits next to its own kind:
  *
- *   desktop  01 · 30+ · 02 · 50+        tablet  01 · 30+     phone  01
- *            40+ · 03 · 10K+ · 04               50+ · 02            02
- *                                               03 · 40+            30+ · 50+
- *                                               10K+ · 04           03 …
+ *   desktop  01 · colleges · 02 · industry        tablet  01 · colleges     phone  01
+ *            trainers · 03 · students · 04               industry · 02            02
+ *                                                        03 · trainers            colleges · industry
+ *                                                        students · 04            03 …
  *
  * When the grid scrolls in, each chapter's bar fills (cool → warm, in story
  * order) and each number rolls, staggered in reading order.
@@ -58,7 +58,7 @@ const chapters: Chapter[] = [
 ];
 
 const stats: Stat[] = [
-  { value: figures.colleges, label: "Partner colleges", context: "Universities and institutes across north India." },
+  { value: figures.colleges, label: "Partner colleges", context: "Universities and institutes from Punjab to Karnataka." },
   { value: figures.industry, label: "Industry partners", context: "Companies that help shape what we teach." },
   { value: figures.trainers, label: "Faculty & trainers", context: "Practitioners who teach on campus and online." },
   { value: figures.students, label: "Students mentored", context: "Across every partner campus, and counting." },

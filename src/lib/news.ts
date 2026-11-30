@@ -32,7 +32,9 @@ const SHORT: Record<string, string> = {
   "St. Andrews Institute of Technology and Management": "St. Andrews",
   "KCNIT Group of Institutions": "KCNIT",
   "School of Management Sciences": "SMS Lucknow",
-  "MMU Ambala": "MMU Ambala",
+  "Maharishi Markandeshwar University": "MMU Ambala",
+  "Lovely Professional University": "LPU",
+  "Chitkara University": "Chitkara",
 };
 
 const MONTH: Record<string, string> = {
@@ -54,7 +56,7 @@ function endMonth(dates: string) {
 /** "Aptitude, Java DSA, MERN, and AI/ML" reads fine mid-sentence; lower-case only plain words. */
 const inSentence = (title: string) => title.replace(/^Artificial intelligence/, "artificial intelligence");
 
-function toItem(p: Project, i: number): NewsItem {
+function toItem(p: Project & { dates: string; start: string }, i: number): NewsItem {
   const short = SHORT[p.college] ?? p.college;
   const month = p.status === "completed" ? endMonth(p.dates) : p.start;
   const headline =
@@ -70,10 +72,10 @@ function toItem(p: Project, i: number): NewsItem {
     category: "Campus",
     stage: p.status === "completed" ? "Completed" : p.status === "ongoing" ? "Under way" : "Starting",
     headline,
-    dek: `${p.tracks.join(", ")}, taught inside the timetable at ${p.college}, ${p.city}. Runs ${p.dates}.`,
+    dek: `${p.tracks.join(", ")}, taught inside the timetable at ${p.college}${p.city ? `, ${p.city}` : ""}. Runs ${p.dates}.`,
     college: p.college,
     short,
-    city: p.city,
+    city: p.city ?? "",
     logo: colleges.find((c) => c.name === p.college)?.src,
     tracks: p.tracks,
     href: story ? `/company/testimonials/${story.slug}` : "/projects",
@@ -81,4 +83,8 @@ function toItem(p: Project, i: number): NewsItem {
 }
 
 /** Every item, newest first. */
-export const news: NewsItem[] = projects.map(toItem).sort((a, b) => b.month.localeCompare(a.month));
+/** Projects with calendar dates; undated runs wait until their dates are confirmed. */
+type Dated = Project & { dates: string; start: string };
+const dated = projects.filter((p): p is Dated => !!p.dates && !!p.start);
+
+export const news: NewsItem[] = dated.map(toItem).sort((a, b) => b.month.localeCompare(a.month));

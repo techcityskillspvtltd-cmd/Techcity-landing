@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/icons";
 import type { HeroStat, Tile } from "@/components/page-blocks";
+import { figures } from "@/lib/site";
 
 /*
  * Content for the eight program pages (/programs/<slug>). Every page has the
@@ -11,8 +12,8 @@ import type { HeroStat, Tile } from "@/components/page-blocks";
  *   gets      what the program gives (four ruled tiles)
  *   covers    the subjects, tracks or modules inside it
  *
- * Figures are the site's own (30+ subjects, 50+ industry partners, 40+ faculty
- * and trainers, 10K+ students, five products). The names and numbers inside
+ * Figures come from `figures` in lib/site (subjects, industry partners,
+ * trainers, students), so they match the rest of the site. The names and numbers inside
  * the process scenes are illustrations of the product, not records.
  */
 
@@ -72,15 +73,15 @@ export const programPages: ProgramPage[] = [
     label: "Trainers for students",
     audience: "For students",
     icon: "trainer",
-    summary: "Industry trainers teach 30+ subjects on campus.",
+    summary: `Industry trainers teach ${figures.subjects} subjects on campus.`,
     hero: {
       lead: "Industry trainers, inside your timetable.",
       rest: "Practitioners teach on campus, alongside your faculty.",
       body: "TechCity places working engineers in your classrooms and labs for the subjects companies hire for, in your own slots and semester.",
       stats: [
-        { value: "30+", label: "Subjects taught on campus" },
-        { value: "40+", label: "Faculty & trainers" },
-        { value: "10K+", label: "Students mentored" },
+        { value: figures.subjects, label: "Subjects taught on campus" },
+        { value: figures.trainers, label: "Faculty & trainers" },
+        { value: figures.students, label: "Students mentored" },
       ],
     },
     process: {
@@ -89,7 +90,7 @@ export const programPages: ProgramPage[] = [
       steps: [
         {
           title: "Pick the subjects",
-          body: "Choose from 30+ subjects with your HoD, mapped to the semester and the syllabus.",
+          body: `Choose from ${figures.subjects} subjects with your HoD, mapped to the semester and the syllabus.`,
           scene: {
             kind: "select",
             title: "Semester 5 · CSE",
@@ -155,7 +156,7 @@ export const programPages: ProgramPage[] = [
     },
     covers: {
       lead: "Subjects students are hired for.",
-      rest: "A few of the 30+ we teach on campus.",
+      rest: `A few of the ${figures.subjects} we teach on campus.`,
       items: [
         { title: "Data structures & algorithms", body: "Java, C++ or Python, from arrays to graphs, with timed practice." },
         { title: "Full-stack web", body: "MERN and Python full stack, from a first page to a deployed app." },
@@ -180,9 +181,9 @@ export const programPages: ProgramPage[] = [
       rest: "Aptitude, coding rounds and interviews, practised every week.",
       body: "Students rehearse every round a company runs, get scored feedback after each one and know where they stand before the first drive.",
       stats: [
-        { value: "50+", label: "Industry partners shaping the rounds" },
-        { value: "40+", label: "Faculty & trainers" },
-        { value: "10K+", label: "Students mentored" },
+        { value: figures.industry, label: "Industry partners shaping the rounds" },
+        { value: figures.trainers, label: "Faculty & trainers" },
+        { value: figures.students, label: "Students mentored" },
       ],
     },
     process: {
@@ -285,9 +286,9 @@ export const programPages: ProgramPage[] = [
       rest: "Placement drives and referrals with the companies we work with.",
       body: "TechCity connects ready students with campus drives and referrals from its industry partners, and stays with them through the offer.",
       stats: [
-        { value: "50+", label: "Industry partners" },
-        { value: "30+", label: "Partner colleges" },
-        { value: "10K+", label: "Students mentored" },
+        { value: figures.industry, label: "Industry partners" },
+        { value: figures.colleges, label: "Partner colleges" },
+        { value: figures.students, label: "Students mentored" },
       ],
     },
     process: {
@@ -386,8 +387,8 @@ export const programPages: ProgramPage[] = [
       rest: "One or two days on campus, led by engineers from the field.",
       body: "Hands-on workshops in AI, cloud, full stack and more, run in your labs by engineers who do the work. Students leave with something they built, not just notes.",
       stats: [
-        { value: "50+", label: "Industry partners" },
-        { value: "30+", label: "Partner colleges" },
+        { value: figures.industry, label: "Industry partners" },
+        { value: figures.colleges, label: "Partner colleges" },
         { value: "12,000+", label: "Sessions taught" },
       ],
     },
@@ -486,9 +487,9 @@ export const programPages: ProgramPage[] = [
       rest: "Hands-on programs in AI, cloud and DevOps for your teaching staff.",
       body: "Faculty development programs that put your teaching staff through the same labs industry engineers use, with material ready for their own classes.",
       stats: [
-        { value: "30+", label: "Partner colleges" },
-        { value: "40+", label: "Faculty & trainers" },
-        { value: "50+", label: "Industry partners" },
+        { value: figures.colleges, label: "Partner colleges" },
+        { value: figures.trainers, label: "Faculty & trainers" },
+        { value: figures.industry, label: "Industry partners" },
       ],
     },
     process: {
@@ -588,9 +589,9 @@ export const programPages: ProgramPage[] = [
       rest: "Industry experts teach online when campus time is tight.",
       body: "Live online classes taught by industry experts, scheduled around your timetable, with practice between classes and an assessment at the end.",
       stats: [
-        { value: "30+", label: "Subjects" },
-        { value: "40+", label: "Faculty & trainers" },
-        { value: "10K+", label: "Students mentored" },
+        { value: figures.subjects, label: "Subjects" },
+        { value: figures.trainers, label: "Faculty & trainers" },
+        { value: figures.students, label: "Students mentored" },
       ],
     },
     process: {
@@ -692,9 +693,9 @@ export const programPages: ProgramPage[] = [
       rest: "Videos, notes and tests from day one.",
       body: "A library of videos, notes, labs and tests mapped to your syllabus, for faculty to teach with and students to revise from.",
       stats: [
-        { value: "30+", label: "Subjects" },
+        { value: figures.subjects, label: "Subjects" },
         { value: "5", label: "Connected products" },
-        { value: "10K+", label: "Students mentored" },
+        { value: figures.students, label: "Students mentored" },
       ],
     },
     process: {
@@ -795,8 +796,8 @@ export const programPages: ProgramPage[] = [
       body: "Setu, Marg, Kaksha, Riyaaz and Spardha, set up for your college: your batches, your faculty and your reports, on one account.",
       stats: [
         { value: "5", label: "Connected products" },
-        { value: "30+", label: "Partner colleges" },
-        { value: "10K+", label: "Students" },
+        { value: figures.colleges, label: "Partner colleges" },
+        { value: figures.students, label: "Students" },
       ],
     },
     process: {

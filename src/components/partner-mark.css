@@ -1,0 +1,23 @@
+/* ---------------------------------------------------------------
+   Partner wordmark (components/partner-mark): a partner's short name,
+   set like a logo, on tiles where its logo file hasn't arrived yet.
+   --------------------------------------------------------------- */
+.partner-mark {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.partner-mark[data-long] {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.partners-wall__logo .partner-mark {
+  text-align: left;
+  opacity: 0.85;
+}

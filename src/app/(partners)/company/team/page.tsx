@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HoverArrow } from "@/components/hover-arrow";
 import { PageHero, SectionHead } from "@/components/page-blocks";
-import { BACKDROPS, Portrait, TeamHero } from "@/components/team-page";
-import { directors, trainers, TRACK_TINT, type Track } from "@/lib/company";
+import { BACKDROPS, Face, Portrait, TeamHero } from "@/components/team-page";
+import { directors, initialsOf, roster, trainers, TRACK_TINT, type Track } from "@/lib/company";
 import { container } from "@/lib/layout";
 import { figures } from "@/lib/site";
 
@@ -115,6 +115,37 @@ export default function Page() {
                 <span className="tm-person__role">We&apos;re hiring trainers and mentors.</span>
               </Link>
             </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="roster" className="scroll-mt-20">
+        <div className={`${container} border-x border-b border-line`}>
+          <SectionHead lead="The full roster." rest={`${roster.length} of our ${figures.trainers} trainers, teaching on campus and online.`} />
+          <ul className="tm-roster-list">
+            {roster.map((name, i) => {
+              const profile = trainers.find((t) => t.name === name);
+              return (
+                <li key={name} className="tm-roster-list__item">
+                  <Face
+                    name={name}
+                    initials={profile?.initials ?? initialsOf(name)}
+                    photo={profile?.photo}
+                    backdrop={BACKDROPS[(i + 2) % BACKDROPS.length]}
+                    size="lg"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14px] font-medium text-text">{name}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-text-muted">
+                      {profile && (
+                        <i className="h-1.5 w-1.5 rounded-full" style={{ background: TRACK_TINT[profile.track] }} aria-hidden="true" />
+                      )}
+                      {profile ? profile.track : "Trainer"}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

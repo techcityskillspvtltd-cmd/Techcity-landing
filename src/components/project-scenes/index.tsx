@@ -12,7 +12,7 @@ import UpcomingScene from "./upcoming";
  * (src/stageshow/kit) from the real project data: each plays once as it comes
  * into view and keeps its payoff on screen.
  *
- * - all: every project on one board; Faridabad finishes and moves to Completed.
+ * - all: every project on one board; the Ambala run finishes and moves to Completed.
  * - ongoing: a week at Faridabad; the labs finish and the week rolls on.
  * - upcoming: Gurugram's kickoff checklist; it turns Ready to start.
  * - completed: Gurugram's report; the assessment line draws, the average rolls.

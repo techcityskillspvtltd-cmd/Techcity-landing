@@ -10,9 +10,8 @@ import { TestimonialsGrid } from "@/components/testimonials-grid";
 import { PartnersCloud } from "@/components/partners-cloud";
 import { ProjectsGlobe } from "@/components/projects-globe";
 import { container } from "@/lib/layout";
-import { colleges, industry } from "@/lib/partners";
 import { projects } from "@/lib/projects";
-import { site } from "@/lib/site";
+import { figures, site } from "@/lib/site";
 
 export default function Home() {
   return (
@@ -96,9 +95,9 @@ export default function Home() {
         <div className={`${container} border-x border-b border-line`}>
           <div className="flex flex-col gap-6 px-5 pt-12 pb-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pt-14 sm:pb-10">
             <h2 className="max-w-[760px] text-[clamp(24px,2.6vw,32px)] leading-[1.25] font-normal tracking-[-0.02em] text-text">
-              Trusted by {colleges.length} colleges and {industry.length} industry partners.{" "}
+              Trusted by {figures.colleges} colleges and {figures.industry} industry partners.{" "}
               <span className="text-text-muted">
-                Campuses across north India, and the companies that help shape what students learn.
+                Campuses from Punjab to Karnataka, and the companies that help shape what students learn.
               </span>
             </h2>
             <Link href="/company/testimonials" className="btn btn-secondary btn-lg shrink-0 self-start shadow-[var(--shadow-btn)] sm:self-auto">

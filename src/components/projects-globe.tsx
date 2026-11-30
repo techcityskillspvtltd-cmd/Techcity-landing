@@ -1,25 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { projects, projectStatuses, type Project, type ProjectStatus } from "@/lib/projects";
+import { projects, projectStatuses, whenOf, type Project, type ProjectStatus } from "@/lib/projects";
 
 /**
- * Projects globe: a slowly revolving globe rising from the bottom-right of the
- * section (partly cropped, like a horizon), with a marker on each campus.
- * Three status tabs switch which projects are listed on the left and
- * marked on the globe. Hovering (or focusing) a project stops the spin, turns
- * the globe to that campus and labels its marker; leaving lets it revolve again.
+ * Projects globe, zoomed in on India: a close dotted view of the subcontinent
+ * on the curve of the globe, swaying very slightly, with a marker on each
+ * campus. Three status tabs switch which projects are listed on the left and
+ * marked on the map. Hovering (or focusing) a project labels its campus.
  *
  * Land dots are sampled from public/globe-land.png (equirectangular land mask,
- * from the cobe package, MIT). The sphere's shading is drawn once per size;
- * dots and markers are drawn each frame as the globe turns.
+ * from the cobe package, MIT), only over the window around India, finely
+ * enough to read as a map at this zoom. The soft glow is drawn once per size;
+ * dots and markers are drawn each frame.
  */
 
 type Vec3 = [number, number, number];
 
-const START_PHI = (-78.5 * Math.PI) / 180; // start with India facing the viewer
-const THETA = 0.12; // slight tilt towards the north
-const SPIN = 0.09; // radians per second (about 70 s per turn)
+const DEG = Math.PI / 180;
+/** Centre of the view: central India (lat 22, lon 80) faces the viewer. */
+const BASE_PHI = -80 * DEG;
+const THETA = -22 * DEG;
+/** The sway: ±1.5° of longitude, about 25 s each way. */
+const SWAY = 1.5 * DEG;
+/** The map window sampled for dots (lat, lon), a little wider than India. */
+const WINDOW = { lat: [-10, 52], lon: [46, 114] } as const;
+/** Dots fade out in a circle of this radius (in units of the globe's radius), so the window's edges never show. */
+const LENS = 0.38;
 
 const rgbOf = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -45,29 +53,39 @@ function rotate([x, y, z]: Vec3, phi: number): Vec3 {
   return [x1, y * ct + z1 * st, -y * st + z1 * ct];
 }
 
-/** Evenly spaced lat/lon dots, split into land and (sparser) ocean. Flat xyz arrays. */
+/** Evenly spaced dots over the map window, split into land and (sparser) ocean. Flat xyz arrays. */
 async function makeDots(step: number) {
   const img = new Image();
   img.src = "/globe-land.png";
   await img.decode();
+  // Only the window is needed; scale it up with smoothing so the coastline is
+  // interpolated rather than stepped when it is thresholded at this zoom.
+  const SCALE = 4;
+  const sx = ((WINDOW.lon[0] + 180) / 360) * img.width;
+  const sy = ((90 - WINDOW.lat[1]) / 180) * img.height;
+  const sw = ((WINDOW.lon[1] - WINDOW.lon[0]) / 360) * img.width;
+  const sh = ((WINDOW.lat[1] - WINDOW.lat[0]) / 180) * img.height;
   const c = document.createElement("canvas");
-  c.width = img.width;
-  c.height = img.height;
+  c.width = Math.round(sw * SCALE);
+  c.height = Math.round(sh * SCALE);
   const x = c.getContext("2d", { willReadFrequently: true })!;
-  x.drawImage(img, 0, 0);
+  x.imageSmoothingEnabled = true;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
   const { data, width, height } = x.getImageData(0, 0, c.width, c.height);
   const isLand = (lat: number, lon: number) => {
-    const u = Math.floor(((lon + 180) / 360) * width) % width;
-    const v = Math.min(height - 1, Math.floor(((90 - lat) / 180) * height));
+    const u = Math.min(width - 1, Math.max(0, Math.floor(((lon - WINDOW.lon[0]) / (WINDOW.lon[1] - WINDOW.lon[0])) * width)));
+    const v = Math.min(height - 1, Math.max(0, Math.floor(((WINDOW.lat[1] - lat) / (WINDOW.lat[1] - WINDOW.lat[0])) * height)));
     return data[(v * width + u) * 4] > 127;
   };
   const land: number[] = [];
   const ocean: number[] = [];
   let row = 0;
-  for (let lat = -90 + step / 2; lat < 90; lat += step, row++) {
-    const n = Math.max(1, Math.round((360 / step) * Math.cos((lat * Math.PI) / 180)));
-    for (let i = 0; i < n; i++) {
-      const lon = -180 + (i + 0.5) * (360 / n);
+  for (let lat = WINDOW.lat[0] + step / 2; lat < WINDOW.lat[1]; lat += step, row++) {
+    // Wider steps in longitude away from the equator keep the spacing even on the sphere.
+    const lonStep = step / Math.cos(lat * DEG);
+    let i = 0;
+    for (let lon = WINDOW.lon[0] + lonStep / 2; lon < WINDOW.lon[1]; lon += lonStep, i++) {
       if (isLand(lat, lon)) land.push(...toVec(lat, lon));
       else if (row % 2 === 0 && i % 2 === 0) ocean.push(...toVec(lat, lon));
     }
@@ -75,7 +93,11 @@ async function makeDots(step: number) {
   return { land: new Float32Array(land), ocean: new Float32Array(ocean) };
 }
 
+/** Every project of a status; those with a known campus get a marker. */
 const byStatus = (s: ProjectStatus) => projects.filter((p) => p.status === s);
+
+/** The list beside the map stays short, so the section keeps its height; the rest are a link away. */
+const LIST_MAX = 5;
 
 const ALL_STATUSES = projectStatuses.map((s) => s.id);
 
@@ -92,7 +114,9 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
   const [hovered, setHovered] = useState<number | null>(null);
   const hoveredRef = useRef(hovered);
 
-  const visible = byStatus(status);
+  const all = byStatus(status);
+  const visible = all.slice(0, LIST_MAX);
+  const more = all.length - visible.length;
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -108,8 +132,7 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
     let R = 0;
     let cx = 0;
     let cy = 0;
-    let phi = START_PHI;
-    let last = performance.now();
+    let phi = BASE_PHI;
     let dots: { land: Float32Array; ocean: Float32Array } | null = null;
     let readyAt = 0;
     const font = getComputedStyle(document.body).fontFamily;
@@ -118,31 +141,19 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
 
     const toScreen = (v: Vec3, rad = 1) => ({ x: cx + v[0] * R * rad, y: cy - v[1] * R * rad });
 
-    /** The sphere's shading and rim; it doesn't change as the globe turns. */
+    /** A soft glow behind the map and the faint curve of the globe; it doesn't change as the map sways. */
     const paintShell = () => {
       shell.width = Math.round(W * dpr);
       shell.height = Math.round(H * dpr);
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sctx.clearRect(0, 0, W, H);
-      const body = sctx.createRadialGradient(cx - R * 0.35, cy - R * 0.75, 0, cx, cy - R * 0.2, R * 1.25);
-      body.addColorStop(0, "#FFFFFF");
-      body.addColorStop(0.45, "#EEF1FE");
-      body.addColorStop(0.72, "#E4E8FD");
-      body.addColorStop(0.88, "#FCE2B0");
-      body.addColorStop(1, "#F8B54A");
-      sctx.save();
-      sctx.shadowColor = "rgba(107, 123, 230, 0.28)";
-      sctx.shadowBlur = 80;
-      sctx.fillStyle = body;
-      sctx.beginPath();
-      sctx.arc(cx, cy, R, 0, Math.PI * 2);
-      sctx.fill();
-      sctx.restore();
-      sctx.strokeStyle = "rgba(107, 123, 230, 0.35)";
-      sctx.lineWidth = 1;
-      sctx.beginPath();
-      sctx.arc(cx, cy, R, 0, Math.PI * 2);
-      sctx.stroke();
+      const glow = sctx.createRadialGradient(cx, cy, 0, cx, cy, R * (LENS + 0.08));
+      glow.addColorStop(0, "rgba(228, 232, 253, 0.95)");
+      glow.addColorStop(0.55, "rgba(238, 241, 254, 0.6)");
+      glow.addColorStop(0.85, "rgba(255, 241, 214, 0.35)");
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      sctx.fillStyle = glow;
+      sctx.fillRect(0, 0, W, H);
     };
 
     const measure = () => {
@@ -151,14 +162,15 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       if (W < 768) {
-        R = W * 0.62;
+        // Under the list, in the space kept for it at the bottom of the panel.
+        R = Math.min(W * 1.25, 500);
         cx = W / 2;
-        cy = H - R * 0.6;
+        cy = H - 170;
       } else {
-        // Bottom-right, partly cropped by the section's right and bottom edges.
-        R = Math.min(H * 0.82, W * 0.34);
-        cx = W * 0.74;
-        cy = H * 0.1 + R;
+        // India fills the right of the panel; the list sits on the left.
+        R = Math.min(H * 1.22, W * 0.75);
+        cx = W * 0.7;
+        cy = H * 0.5;
       }
       paintShell();
     };
@@ -167,20 +179,25 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
     const drawDots = () => {
       if (!dots) return;
       const layers: [Float32Array, number, string, number][] = [
-        [dots.ocean, 1, "107, 123, 230", 0.18],
-        [dots.land, 1.6, "59, 71, 196", 0.85],
+        [dots.ocean, 1.2, "107, 123, 230", 0.16],
+        [dots.land, 2, "59, 71, 196", 0.8],
       ];
       for (const [arr, s, rgb, maxAlpha] of layers) {
         const paths = Array.from({ length: BUCKETS }, () => new Path2D());
+        const fade = R * LENS;
         for (let i = 0; i < arr.length; i += 3) {
           const v = rotate([arr[i], arr[i + 1], arr[i + 2]], phi);
           if (v[2] <= 0.04) continue;
           const q = toScreen(v);
-          if (q.y > H + 4 || q.x > W + 4) continue;
-          paths[Math.min(BUCKETS - 1, Math.floor(v[2] * BUCKETS))].rect(q.x - s / 2, q.y - s / 2, s, s);
+          if (q.y > H + 4 || q.x > W + 4 || q.y < -4 || q.x < -4) continue;
+          // A lens vignette: dots fade out towards the edge of the view.
+          const d = Math.hypot(q.x - cx, q.y - cy) / fade;
+          if (d >= 1) continue;
+          const b = Math.min(BUCKETS - 1, Math.floor((1 - d * d) * BUCKETS));
+          paths[b].rect(q.x - s / 2, q.y - s / 2, s, s);
         }
         for (let b = 0; b < BUCKETS; b++) {
-          ctx.fillStyle = `rgba(${rgb}, ${maxAlpha * (0.25 + 0.75 * ((b + 1) / BUCKETS))})`;
+          ctx.fillStyle = `rgba(${rgb}, ${maxAlpha * ((b + 1) / BUCKETS) ** 1.4})`;
           ctx.fill(paths[b]);
         }
       }
@@ -207,6 +224,7 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
       const pulse = reduceMotion ? 0.5 : (time % 2000) / 2000;
       const focus = hoveredRef.current;
       list.forEach((p, i) => {
+        if (!p.at) return;
         const v = rotate(toVec(...p.at), phi);
         if (v[2] <= 0) return;
         const m = toScreen(v);
@@ -227,11 +245,12 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
       });
 
       // Label the focused campus on its marker.
-      if (focus !== null && list[focus]) {
-        const v = rotate(toVec(...list[focus].at), phi);
+      const focused = focus !== null ? list[focus] : undefined;
+      if (focused?.at) {
+        const v = rotate(toVec(...focused.at), phi);
         if (v[2] > 0.05) {
           const m = toScreen(v);
-          const text = list[focus].city;
+          const text = focused.city ?? focused.college;
           ctx.font = `500 13px ${font}`;
           const tw = ctx.measureText(text).width;
           const w = tw + 24;
@@ -271,24 +290,13 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
     let raf = 0;
     let inView = false;
     const frame = (time: number) => {
-      const dt = Math.min(0.1, (time - last) / 1000);
-      const focus = hoveredRef.current;
-      const target = focus !== null ? list[focus] : undefined;
-      if (target) {
-        // Turn the shortest way round until the campus faces the viewer.
-        const goal = (-target.at[1] * Math.PI) / 180;
-        const delta = Math.atan2(Math.sin(goal - phi), Math.cos(goal - phi));
-        phi += reduceMotion ? delta : delta * (1 - Math.exp(-dt * 5));
-      } else if (!reduceMotion) {
-        phi += dt * SPIN;
-      }
-      last = time;
+      // A slow sway around India; every campus stays in view, so hovering only labels it.
+      if (!reduceMotion) phi = BASE_PHI + Math.sin(time / 4000) * SWAY;
       render(time);
       raf = inView && !reduceMotion ? requestAnimationFrame(frame) : 0;
     };
     const kick = () => {
       if (!raf) {
-        last = performance.now();
         raf = requestAnimationFrame(frame);
       }
     };
@@ -305,7 +313,7 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
     ro.observe(wrap);
     measure();
 
-    makeDots(0.75).then((d) => {
+    makeDots(0.34).then((d) => {
       if (cancelled) return;
       dots = d;
       readyAt = performance.now();
@@ -392,13 +400,13 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
         id="projects-panel"
         role={statuses.length > 1 ? "tabpanel" : undefined}
         aria-labelledby={statuses.length > 1 ? `projects-tab-${status}` : undefined}
-        className={`relative flex min-h-[460px] flex-1 flex-col overflow-hidden md:min-h-[520px] ${statuses.length > 1 ? "" : "border-t border-line"}`}
+        className={`relative flex min-h-[460px] flex-1 flex-col overflow-hidden md:min-h-0 ${statuses.length > 1 ? "" : "border-t border-line"}`}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0 }} aria-hidden="true" />
         {/* Projects list: above the globe below md, a column on the left from md (it sets the panel's height). */}
         <ul
           key={status}
-          className="projects-list relative z-[1] flex flex-col gap-3 px-5 pt-6 sm:px-10 md:my-auto md:w-[min(44%,440px)] md:py-10"
+          className="projects-list relative z-[1] flex flex-col gap-3 px-5 pt-6 sm:px-10 md:absolute md:inset-y-0 md:left-0 md:w-[min(44%,440px)] md:overflow-y-auto md:py-8 md:[mask-image:linear-gradient(to_bottom,transparent,black_24px,black_calc(100%-48px),transparent)] md:[scrollbar-width:none]"
         >
           {visible.map((p, i) => (
             <li
@@ -415,6 +423,13 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
               <ProjectCardBody project={p} />
             </li>
           ))}
+          {more > 0 && (
+            <li className="pl-1">
+              <Link href={`/projects/${status}`} className="text-[14px] font-medium text-accent hover:underline">
+                And {more} more {projectStatuses.find((s) => s.id === status)!.label.toLowerCase()} projects
+              </Link>
+            </li>
+          )}
         </ul>
         <div aria-hidden="true" className="h-[340px] md:hidden" />
       </div>
@@ -424,22 +439,18 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
 
 function ProjectCardBody({ project }: { project: Project }) {
   const color = projectStatuses.find((s) => s.id === project.status)!.color;
+  const n = project.courses.length;
   return (
     <>
       <p className="flex items-start gap-2 text-[15px] leading-[1.4] font-medium text-text">
         <i className="mt-[6px] h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
-        {project.title}
+        <span className="line-clamp-1">{project.title}</span>
       </p>
-      <p className="mt-1 pl-4 text-[13px] leading-[1.5] text-text-muted">
-        {project.city} · {project.dates}
+      <p className="mt-1 truncate pl-4 text-[13px] leading-[1.5] text-text-muted">
+        {[project.city ?? project.college, whenOf(project), n > 0 && `${n} ${n === 1 ? "course" : "courses"}`]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
-      <ul className="mt-2.5 flex flex-wrap gap-1.5 pl-4" aria-label="Tracks">
-        {project.tracks.map((t) => (
-          <li key={t} className="projects-track">
-            {t}
-          </li>
-        ))}
-      </ul>
     </>
   );
 }

@@ -11,7 +11,7 @@ import "@/components/careers-page.css";
 export const metadata: Metadata = {
   title: "Careers",
   description:
-    "Teach the work, not just the textbook. TechCity Skills hires trainers and mentors to teach software, AI, data and cloud inside colleges across north India.",
+    "Teach the work, not just the textbook. TechCity Skills hires trainers and mentors to teach software, AI, data and cloud inside colleges across India.",
   alternates: { canonical: "/company/careers" },
 };
 

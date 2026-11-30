@@ -9,6 +9,7 @@ import { groupItems, partnerNav } from "@/lib/nav";
 import { partnerStories } from "@/lib/partner-stories";
 import { colleges, industry, states } from "@/lib/partners";
 import "@/components/partner-directory.css";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Partners",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
  * together, in the directory pages' filterable grid.
  */
 const partners = partnerNav.groups.find((g) => g.label === "Partners")!;
-const counts: Record<string, number> = { "/partners/colleges": colleges.length, "/partners/industries": industry.length };
+const counts: Record<string, string> = { "/partners/colleges": figures.colleges, "/partners/industries": figures.industry };
 
 /** Partners with a story link to it. */
 const storyFor = (name: string) => {
@@ -35,6 +36,7 @@ const entries: DirectoryEntry[] = [
   ...colleges.map((c) => ({
     name: c.name,
     logo: c.src,
+    short: c.short,
     eyebrow: [c.city, c.kind.label, c.founded && `Since ${c.founded}`].filter(Boolean).join(" · "),
     fact: c.fact,
     group: "colleges",
@@ -43,6 +45,7 @@ const entries: DirectoryEntry[] = [
   ...industry.map((p) => ({
     name: p.name,
     logo: p.src,
+    short: p.short,
     eyebrow: [p.detail, p.founded && `Since ${p.founded}`].filter(Boolean).join(" · "),
     fact: p.fact,
     group: "industry",
@@ -88,8 +91,8 @@ export default function Page() {
           ],
         }}
         stats={[
-          { value: String(colleges.length), label: "Partner colleges" },
-          { value: String(industry.length), label: "Industry partners" },
+          { value: figures.colleges, label: "Partner colleges" },
+          { value: figures.industry, label: "Industry partners" },
           { value: String(states.length), label: "States" },
           { value: String(partnerStories.length), label: "Partner stories" },
         ]}

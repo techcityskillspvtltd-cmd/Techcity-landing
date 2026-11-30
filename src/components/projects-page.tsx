@@ -7,7 +7,7 @@ import { Crumbs } from "@/components/page-blocks";
 import { ProjectScene } from "@/components/project-scenes";
 import { ProjectsGlobe } from "@/components/projects-globe";
 import { container } from "@/lib/layout";
-import { projects, projectStatuses, type Project, type ProjectStatus } from "@/lib/projects";
+import { projects, projectStatuses, whenOf, type Project, type ProjectStatus } from "@/lib/projects";
 import "./projects-page.css";
 
 /*
@@ -24,7 +24,8 @@ export const byStatus = (s: ProjectStatus) => projects.filter((p) => p.status ==
 export const statusOf = (s: ProjectStatus) => projectStatuses.find((x) => x.id === s)!;
 
 const unique = (xs: string[]) => [...new Set(xs)];
-export const cityCount = (list: Project[]) => unique(list.map((p) => p.city)).length;
+export const cityCount = (list: Project[]) => unique(list.flatMap((p) => (p.city ? [p.city] : []))).length;
+export const collegeCount = (list: Project[]) => unique(list.map((p) => p.college)).length;
 export const trackCount = (list: Project[]) => unique(list.flatMap((p) => p.tracks)).length;
 
 /** One line per status, as in the Projects menu. */
@@ -152,30 +153,71 @@ export function ProjectList({ list, lead, rest }: { list: Project[]; lead: strin
     <section>
       <div className={`${container} border-x border-b border-line`}>
         <SectionHead lead={lead} rest={rest} />
-        <InView className="pj-list" threshold={0.15} style={{ "--cols": Math.min(2, list.length) } as CSSProperties}>
+        <InView className="pj-list" threshold={0.1} style={{ "--cols": Math.min(list.length > 4 ? 3 : 2, list.length), "--cols-md": Math.min(2, list.length) } as CSSProperties}>
           {list.map((p, i) => {
             const s = statusOf(p.status);
             return (
               <article key={p.title} className="pj-card" style={{ "--i": i } as CSSProperties}>
-                <p className="pj-card__where">
-                  <i style={{ background: s.color }} aria-hidden="true" />
-                  {p.city}
-                  <span className="text-text-muted">· {p.dates}</span>
-                </p>
+                <div className="pj-card__head">
+                  <p className="pj-card__where">
+                    <i style={{ background: s.color }} aria-hidden="true" />
+                    <span className="truncate">{p.college}</span>
+                  </p>
+                  {whenOf(p) && <span className="pj-card__when">{whenOf(p)}</span>}
+                </div>
+                {p.city && <p className="pj-card__city">{p.city}</p>}
                 <h3 className="pj-card__title">{p.title}</h3>
-                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tracks">
-                  {p.tracks.map((t) => (
-                    <li key={t} className="projects-track">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+                <Courses project={p} />
               </article>
             );
           })}
         </InView>
       </div>
     </section>
+  );
+}
+
+/** How many course chips a card shows before the rest fold away. */
+const CHIPS = 4;
+
+const lengthOf = (k: Project["courses"][number]) => k.length ?? (k.workshop ? "Workshop" : k.fdp ? "Faculty program" : undefined);
+
+/**
+ * A card's courses: the first few as chips, the rest behind a "+N more" toggle
+ * (a native <details>, so it needs no script) that lists them with their lengths.
+ */
+function Courses({ project: p }: { project: Project }) {
+  if (p.courses.length === 0) {
+    return <p className="pj-card__empty">Courses for this term are being finalised with the college.</p>;
+  }
+  const shown = p.courses.slice(0, CHIPS);
+  const rest = p.courses.slice(CHIPS);
+  return (
+    <div className="pj-card__courses">
+      <ul className="flex flex-wrap gap-1.5" aria-label="Courses">
+        {shown.map((k) => (
+          <li key={k.name} className="projects-track" title={lengthOf(k)}>
+            {k.name}
+          </li>
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details className="pj-more">
+          <summary>
+            <span className="pj-more__open">+{rest.length} more</span>
+            <span className="pj-more__close">Show less</span>
+          </summary>
+          <ul className="pj-more__list">
+            {rest.map((k) => (
+              <li key={k.name}>
+                <span>{k.name}</span>
+                {lengthOf(k) && <span className="text-text-muted">{lengthOf(k)}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -206,7 +248,7 @@ export function StatusTiles({ except, lead, rest }: { except?: ProjectStatus; le
                 </span>
                 <span className="pj-tile__num">{list.length}</span>
                 <span className="pj-tile__line">{STATUS_COPY[s.id].line}</span>
-                <span className="pj-tile__cities">{unique(list.map((p) => p.city)).join(" · ")}</span>
+                <span className="pj-tile__cities">{unique(list.flatMap((p) => (p.city ? [p.city] : []))).join(" · ")}</span>
                 <span className="pj-tile__more">
                   See {s.label.toLowerCase()} projects
                   <HoverArrow />

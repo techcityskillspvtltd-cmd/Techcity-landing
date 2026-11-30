@@ -1,10 +1,11 @@
 import type { IconName } from "@/components/icons";
+import { figures } from "@/lib/site";
 
 export const partnerPrograms = [
   {
     title: "For students",
     items: [
-      { anchor: "trainers", label: "Trainers for students", description: "30+ subjects on campus", icon: "trainer" },
+      { anchor: "trainers", label: "Trainers for students", description: `${figures.subjects} subjects on campus`, icon: "trainer" },
       { anchor: "placement", label: "Placement preparation", description: "Interviews and drills", icon: "target" },
       { anchor: "placing", label: "Student placement", description: "Campus to first role", icon: "briefcase" },
       { anchor: "workshops", label: "Workshops", description: "Hands-on, led by engineers", icon: "calendar" },
@@ -52,7 +53,7 @@ export const programBento: BentoProgram[] = [
     icon: "trainer",
     audience: "For students",
     lead: "Industry trainers on campus.",
-    body: "Practitioners teach 30+ subjects inside your timetable, alongside your own faculty.",
+    body: `Practitioners teach ${figures.subjects} subjects inside your timetable, alongside your own faculty.`,
     size: "wide",
   },
   {

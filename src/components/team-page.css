@@ -412,3 +412,51 @@
     transition: none;
   }
 }
+
+/* The full roster (#roster): every trainer as a ruled row of monogram + name. */
+.tm-face[data-size="lg"] {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 0;
+  font-size: 13px;
+  box-shadow: none;
+}
+.tm-roster-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.tm-roster-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 20px;
+  box-shadow:
+    1px 0 0 var(--line),
+    0 1px 0 var(--line);
+  transition: background-color 300ms var(--ease-out);
+}
+.tm-roster-list__item:hover {
+  background: var(--surface-subdued);
+}
+@media (min-width: 768px) {
+  .tm-roster-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .tm-roster-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tm-roster-list__item {
+    padding: 18px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-roster-list__item {
+    transition: none;
+  }
+}

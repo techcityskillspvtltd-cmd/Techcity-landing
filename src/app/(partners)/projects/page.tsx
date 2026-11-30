@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HoverArrow } from "@/components/hover-arrow";
-import { GlobeSection, byStatus, cityCount, trackCount } from "@/components/projects-page";
+import { GlobeSection, byStatus, cityCount } from "@/components/projects-page";
 import { SectionHero } from "@/components/section-hero";
 import { groupItems, partnerNav } from "@/lib/nav";
 import { projects, type ProjectStatus } from "@/lib/projects";
+import { figures } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -46,7 +47,7 @@ export default function Page() {
         stats={[
           { value: String(projects.length), label: "Campus projects" },
           { value: String(cityCount(projects)), label: "Cities" },
-          { value: String(trackCount(projects)), label: "Tracks taught" },
+          { value: figures.subjects, label: "Subjects taught" },
           { value: String(byStatus("ongoing").length), label: "Running right now" },
         ]}
       />

@@ -1,4 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- local, pre-trimmed logo files */
+ 
+import { PartnerMark } from "@/components/partner-mark";
+import { whenOf } from "@/lib/projects";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Crumbs } from "@/components/page-blocks";
@@ -35,7 +37,7 @@ export function StoryPoster({ story, size = "card" }: { story: PartnerStory; siz
 export function StoryLogo({ story, large = false }: { story: PartnerStory; large?: boolean }) {
   return (
     <span className="ts-logo" data-large={large || undefined}>
-      <img src={story.logo} alt={`${story.name} logo`} loading="lazy" decoding="async" />
+      <PartnerMark src={story.logo} name={story.name} short={story.short} alt={`${story.name} logo`} />
     </span>
   );
 }
@@ -222,10 +224,12 @@ export function StoryArticle({ story, more }: { story: PartnerStory; more: Partn
                         <span className="ts-program__status" data-status={run.status}>
                           {programStatus(run)}
                         </span>
-                        <span className="flex items-center gap-1.5 text-[13px] text-text-muted">
-                          <CalendarIcon width={14} height={14} aria-hidden />
-                          {run.dates}
-                        </span>
+                        {whenOf(run) && (
+                          <span className="flex items-center gap-1.5 text-[13px] text-text-muted">
+                            <CalendarIcon width={14} height={14} aria-hidden />
+                            {whenOf(run)}
+                          </span>
+                        )}
                       </div>
                       <h3 className="mt-4 text-[18px] leading-[1.35] font-medium tracking-[-0.01em] text-text">{run.title}</h3>
                       <ul className="mt-4 flex flex-wrap gap-1.5">

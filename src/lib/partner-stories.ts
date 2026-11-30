@@ -17,7 +17,8 @@ export type PartnerStory = {
   slug: string;
   kind: "college" | "industry";
   name: string;
-  logo: string;
+  logo?: string;
+  short?: string;
   tone: StoryTone;
   /** Big words on the card: the tracks taught, or what the partner does. */
   poster: string[];
@@ -50,7 +51,8 @@ export const programStatus = (p: Project) => STATUS[p.status];
 
 /** College stories, one per partner college we have run programs at. */
 const collegeStory = (c: College, tone: StoryTone, short: string): PartnerStory => {
-  const runs = projects.filter((p) => p.college === c.name).sort((a, b) => a.start.localeCompare(b.start));
+  const runs = projects.filter((p) => p.college === c.name).sort((a, b) => (a.start ?? "9999").localeCompare(b.start ?? "9999"));
+  const since = runs.find((r) => r.dates)?.dates;
   const tracks = unique(runs.flatMap((p) => p.tracks));
   const first = runs[0];
   const headline =
@@ -62,16 +64,17 @@ const collegeStory = (c: College, tone: StoryTone, short: string): PartnerStory 
     kind: "college",
     name: c.name,
     logo: c.src,
+    short: c.short ?? short,
     tone,
     poster: tracks.slice(0, 4),
     headline,
-    summary: `${c.name} in ${c.city}, ${c.state} has run ${runs.length === 1 ? "a TechCity program" : `${runs.length} TechCity programs`} covering ${tracks.join(", ")}.`,
+    summary: `${c.name}${c.city ? ` in ${c.city}, ${c.state}` : ""} has run ${runs.length === 1 ? "a TechCity program" : `${runs.length} TechCity programs`} covering ${tracks.join(", ")}.`,
     facts: [
-      { label: "Location", value: `${c.city}, ${c.state}` },
+      ...(c.city ? [{ label: "Location", value: `${c.city}, ${c.state}` }] : []),
       ...(c.founded ? [{ label: "Founded", value: String(c.founded) }] : []),
       { label: "Type", value: c.kind.label },
       { label: "Programs", value: String(runs.length) },
-      { label: "With TechCity since", value: firstMonth(first.dates) },
+      ...(since ? [{ label: "With TechCity since", value: firstMonth(since) }] : []),
     ],
     college: c,
     programs: runs,
@@ -83,6 +86,7 @@ const industryStory = (p: Industry, tone: StoryTone, poster: string[]): PartnerS
   kind: "industry",
   name: p.name,
   logo: p.src,
+  short: p.short,
   tone,
   poster,
   headline:
@@ -111,6 +115,8 @@ export const partnerStories: PartnerStory[] = [
   collegeStory(byName(colleges, "School of Management Sciences"), "amber", "SMS Lucknow"),
   industryStory(byName(industry, "Hitbullseye"), "violet", ["Aptitude", "Test prep", "Placement"]),
   industryStory(byName(industry, "VTS Infosoft"), "navy", ["Dynamics 365", "ERP", "Delhi-NCR"]),
+  collegeStory(byName(colleges, "Lovely Professional University"), "teal", "LPU"),
+  collegeStory(byName(colleges, "Chitkara University"), "rose", "Chitkara"),
 ];
 
 export const storyBySlug = (slug: string) => partnerStories.find((s) => s.slug === slug);

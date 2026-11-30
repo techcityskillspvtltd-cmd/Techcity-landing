@@ -6,13 +6,15 @@
  * rather than writing new claims here.
  */
 
+import { figures as site } from "@/lib/site";
+
 /* ------------------------------------------------------------- story */
 
 export const figures = [
-  { value: "30+", label: "Partner colleges" },
-  { value: "50+", label: "Industry partners" },
-  { value: "40+", label: "Faculty & trainers" },
-  { value: "10K+", label: "Students mentored" },
+  { value: site.colleges, label: "Partner colleges" },
+  { value: site.industry, label: "Industry partners" },
+  { value: site.trainers, label: "Faculty & trainers" },
+  { value: site.students, label: "Students mentored" },
   { value: "12,000+", label: "Sessions taught" },
   { value: "150+", label: "Workshops run" },
 ];
@@ -159,6 +161,68 @@ export const trainers: { name: string; initials: string; city: string; track: Tr
     bio: "B.Tech CSE (AI & ML) trainer with hands-on experience in programming and AI/ML projects.",
   },
 ];
+
+/**
+ * Every trainer on the company's roster (Trainers List, November 2026), as
+ * listed. The ones with a profile above are matched by name; the rest show
+ * as a monogram until a photo, city and track come in. Deepak Tripathi also
+ * trains, but appears with the directors.
+ */
+export const roster: string[] = [
+  "Sameer Kumar",
+  "Anshika Bhatt",
+  "Rehmat",
+  "Vineet Dubey",
+  "Divyanshi Singh",
+  "Ayush",
+  "Dhruv Kumar",
+  "Puja Kumari",
+  "Aditya Dubey",
+  "Nancy",
+  "Aman Jyoti",
+  "Vishnu Shukla",
+  "Neha",
+  "Anisha",
+  "Amisha",
+  "Priya Pandey",
+  "Rajat",
+  "Asna Shaifi",
+  "Abhinav Tripathi",
+  "Harsh Shukla",
+  "Ashish Raj",
+  "Deeksha",
+  "Ved Prakash",
+  "Chander Shekhar Gautam",
+  "Adnaan",
+  "Ritik",
+  "Pankaj Singh",
+  "Yogesh",
+  "Himesh",
+  "Saurav Ghosh",
+  "Somen Roy",
+  "Jishaan Ali",
+  "Fatima Sheikh",
+  "Aniket",
+  "Pragya Singh",
+  "Amarjeet",
+  "Akhileshwar Dubey",
+  "Srishti",
+  "Deepanshu",
+  "Sparsh Aggarwal",
+  "Vineet Kumar Gupta",
+  "Shubham Joshi",
+  "Prerna",
+  "Parikshit",
+  "Eashan",
+  "Priya",
+  "Ayushman",
+];
+
+/** "Chander Shekhar Gautam" → "CG"; "Rehmat" → "R". */
+export const initialsOf = (name: string) => {
+  const parts = name.split(" ");
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+};
 
 /* ----------------------------------------------------- student stories */
 

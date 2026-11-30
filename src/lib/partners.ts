@@ -11,6 +11,11 @@
  * 2026. Where sources disagreed on a year it is left out rather than guessed.
  * Accreditation grades and rankings are left out on purpose: they expire and
  * sources often conflict.
+ *
+ * The partner list itself follows the company's record (About TechCity,
+ * November 2026). A partner without a logo file yet (`src` left out) shows its
+ * `short` name on a tile instead (components/partner-mark); drop the logo in
+ * public/logos/ticker or public/partners and set `src` when it arrives.
  */
 
 export type Kind = { label: string; color: string };
@@ -24,7 +29,10 @@ export const KIND = {
 
 export type Partner = {
   name: string;
-  src: string;
+  /** Logo file; until there is one, the tile shows `short`. */
+  src?: string;
+  /** Short name for the logo tile and tight spots ("BITS Pilani"). */
+  short?: string;
   /** City and state for colleges; what they do for industry partners. */
   detail: string;
   kind: Kind;
@@ -34,18 +42,39 @@ export type Partner = {
   fact?: string;
 };
 
-export type College = Partner & { city: string; state: State };
-export type State = "Uttar Pradesh" | "Punjab" | "Haryana" | "Bihar";
+/** City and state are left out where the company hasn't confirmed the campus yet. */
+export type College = Partner & { city?: string; state?: State };
+export type State =
+  | "Uttar Pradesh"
+  | "Haryana"
+  | "Punjab"
+  | "Rajasthan"
+  | "Karnataka"
+  | "Uttarakhand"
+  | "Madhya Pradesh"
+  | "Maharashtra"
+  | "Bihar";
 
 const college = (
   name: string,
-  src: string,
-  city: string,
-  state: State,
+  src: string | undefined,
+  city: string | undefined,
+  state: State | undefined,
   kind: Kind,
   founded: number | undefined,
-  fact: string,
-): College => ({ name, src, city, state, detail: `${city}, ${state}`, kind, founded, fact });
+  fact: string | undefined,
+  short?: string,
+): College => ({
+  name,
+  src,
+  short,
+  city,
+  state,
+  detail: city && state ? `${city}, ${state}` : "Campus to be confirmed",
+  kind,
+  founded,
+  fact,
+});
 
 export const colleges: College[] = [
   college(
@@ -165,10 +194,95 @@ export const colleges: College[] = [
     2005,
     "Established by an act of the Punjab legislature; teaching began in 2006.",
   ),
+  college(
+    "Birla Institute of Technology and Science, Pilani",
+    "/logos/ticker/bits-pilani.webp",
+    "Pilani",
+    "Rajasthan",
+    KIND.university,
+    1964,
+    "Deemed university with campuses in Pilani, Goa, Hyderabad and Dubai.",
+    "BITS Pilani",
+  ),
+  college(
+    "UPES",
+    "/logos/ticker/upes.svg",
+    "Dehradun",
+    "Uttarakhand",
+    KIND.university,
+    2003,
+    "University of Petroleum and Energy Studies, a private university in Dehradun.",
+    "UPES",
+  ),
+  college(
+    "Christ University",
+    "/logos/ticker/christ.webp",
+    "Bengaluru",
+    "Karnataka",
+    KIND.university,
+    1969,
+    "Deemed to be university; it began as Christ College in 1969.",
+    "Christ",
+  ),
+  college(
+    "Manav Rachna University",
+    "/logos/ticker/manav-rachna.webp",
+    "Faridabad",
+    "Haryana",
+    KIND.university,
+    undefined,
+    "Private university, part of the Manav Rachna group of institutions.",
+    "Manav Rachna",
+  ),
+  college(
+    "Maharishi Markandeshwar University",
+    "/logos/ticker/mmu.webp",
+    "Ambala",
+    "Haryana",
+    KIND.university,
+    undefined,
+    "Deemed to be university at Mullana, Ambala.",
+    "MMU",
+  ),
+  college(
+    "Poornima College of Engineering",
+    "/logos/ticker/poornima.webp",
+    "Jaipur",
+    "Rajasthan",
+    KIND.institute,
+    undefined,
+    "Engineering college in Jaipur, part of the Poornima group.",
+    "Poornima",
+  ),
+  college(
+    "Shri Vaishnav Vidyapeeth Vishwavidyalaya",
+    undefined,
+    "Indore",
+    "Madhya Pradesh",
+    KIND.university,
+    undefined,
+    "Private state university in Indore.",
+    "SVVV",
+  ),
+  college("MIT Pune", undefined, "Pune", "Maharashtra", KIND.institute, undefined, undefined, "MIT Pune"),
+  college("IILM University", undefined, "Greater Noida", "Uttar Pradesh", KIND.university, undefined, undefined, "IILM"),
+  college("KCC Institute of Technology and Management", undefined, "Greater Noida", "Uttar Pradesh", KIND.institute, undefined, undefined, "KCC"),
+  college("I.T.S Mohan Nagar", undefined, "Ghaziabad", "Uttar Pradesh", KIND.institute, undefined, undefined, "ITS"),
+  college("Viren Swarup Institute of Computer Studies", undefined, "Kanpur", "Uttar Pradesh", KIND.institute, undefined, undefined, "VSICS"),
+  college("Allen House", undefined, "Kanpur", "Uttar Pradesh", KIND.institute, undefined, undefined, "Allen House"),
+  college("Axis Engineering College", undefined, "Kanpur", "Uttar Pradesh", KIND.institute, undefined, undefined, "Axis"),
+  college("BBS College of Engineering and Technology", undefined, "Prayagraj", "Uttar Pradesh", KIND.institute, undefined, undefined, "BBS"),
+  college("SIT Bangalore", undefined, "Bengaluru", "Karnataka", KIND.institute, undefined, undefined, "SIT"),
+  college("IPM Engineering College", undefined, undefined, undefined, KIND.institute, undefined, undefined, "IPM"),
+  college("Lajpat Rai College", undefined, undefined, undefined, KIND.institute, undefined, undefined, "Lajpat Rai"),
 ];
 
-/** States in the order they're listed, most campuses first. */
-export const states: State[] = ["Uttar Pradesh", "Punjab", "Haryana", "Bihar"];
+/** States with a partner campus, most campuses first. */
+export const states: State[] = (() => {
+  const n = new Map<State, number>();
+  colleges.forEach((c) => c.state && n.set(c.state, (n.get(c.state) ?? 0) + 1));
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s);
+})();
 
 export type Industry = Partner & {
   group: "training" | "technology";
@@ -219,4 +333,21 @@ export const industry: Industry[] = [
   { name: "Hadwik Data Solutions", src: "/partners/hadwick.jpeg", detail: "IT training and placement", kind: KIND.training, group: "training" },
   { name: "Edcept", src: "/partners/edcept.svg", detail: "Education services", kind: KIND.training, group: "training" },
   { name: "My Edu Galaxy", src: "/partners/my-edu-galaxy.svg", detail: "Education services", kind: KIND.training, group: "training" },
+  {
+    name: "IBM",
+    src: "/partners/ibm.svg",
+    detail: "Technology and consulting",
+    kind: KIND.technology,
+    group: "technology",
+    founded: 1911,
+    fact: "Global technology and consulting company.",
+  },
+  { name: "Board Infinity", src: "/partners/board-infinity.svg", short: "Board Infinity", detail: "Career and upskilling platform", kind: KIND.training, group: "training" },
+  { name: "FacePrep", short: "FacePrep", detail: "Campus placement preparation", kind: KIND.training, group: "training" },
+  { name: "WorkIndia", src: "/partners/workindia.webp", short: "WorkIndia", detail: "Jobs and hiring platform", kind: KIND.technology, group: "technology" },
+  { name: "Pro Edu Learn", short: "Pro Edu Learn", detail: "Education services", kind: KIND.training, group: "training" },
+  { name: "Gaukranti Education", short: "Gaukranti", detail: "Education services", kind: KIND.training, group: "training" },
+  { name: "E-Trains", short: "E-Trains", detail: "Training services", kind: KIND.training, group: "training" },
+  { name: "Grastech", short: "Grastech", detail: "Technology services", kind: KIND.technology, group: "technology" },
+  { name: "Pheme Software", short: "Pheme", detail: "Software development", kind: KIND.technology, group: "technology" },
 ];

@@ -127,7 +127,7 @@ export function PartnerDirectory({
               </div>
             </div>
             <div className="pd-hero__picture">
-              <LogoField logos={entries.map((e) => ({ src: e.logo, name: e.name }))} />
+              <LogoField logos={entries.flatMap((e) => (e.logo ? [{ src: e.logo, name: e.name }] : []))} />
             </div>
           </div>
         </div>

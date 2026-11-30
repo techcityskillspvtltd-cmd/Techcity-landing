@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GlobeSection, ProjectList, ProjectsHero, StatusTiles, byStatus, cityCount, trackCount } from "@/components/projects-page";
+import { GlobeSection, ProjectList, ProjectsHero, StatusTiles, byStatus, cityCount, collegeCount } from "@/components/projects-page";
 
 export const metadata: Metadata = {
   title: "Ongoing projects",
@@ -18,11 +18,11 @@ export default function Page() {
         stats={[
           { value: String(list.length), label: "Programs running" },
           { value: String(cityCount(list)), label: list.length === 1 ? "City" : "Cities" },
-          { value: String(trackCount(list)), label: "Tracks" },
+          { value: String(collegeCount(list)), label: list.length === 1 ? "College" : "Colleges" },
         ]}
       />
       <GlobeSection statuses={["ongoing"]} lead="Where they run." rest="Hover a project to find its campus." />
-      <ProjectList list={list} lead="Every ongoing project." rest="Its campus, dates and the tracks it covers." />
+      <ProjectList list={list} lead="Every ongoing project." rest="Its college, campus and the courses it covers." />
       <StatusTiles except="ongoing" lead="More projects." rest="What starts next, and what we have delivered." />
       {/* Lines end here: a full-width rule over the last section's bottom line. */}
       <div aria-hidden="true" className="relative -mt-px border-t border-line" />

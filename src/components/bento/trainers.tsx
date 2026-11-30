@@ -2,15 +2,18 @@
 
 import type { CSSProperties } from "react";
 import { Avatar, Stage, depth, on, ramp } from "./stage";
+import { figures } from "@/lib/site";
 
 /**
  * Trainers on campus: a week's timetable fills with subjects, each taught by
  * an industry trainer; a "now teaching" marker moves through the day, a
- * counter climbs to 30+ subjects and a trainer card floats in front.
+ * counter climbs to the site's subjects figure and a trainer card floats in front.
  */
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const times = ["09:30", "11:30", "14:00"];
+/** The subjects figure (lib/site), as the number the counter climbs to. */
+const SUBJECTS = parseInt(figures.subjects, 10);
 
 type Slot = {
   row: number;
@@ -103,7 +106,7 @@ export function TrainersItem() {
     <Stage length={12} still={9} rx={14} ry={-10} rz={1.5}>
       {(t) => {
         const now = t >= 4.4 && t < OUT ? walk[Math.floor((t - 4.4) / 1.7) % walk.length] : -1;
-        const count = Math.round(ramp(t, 0.4, 3.4) * 30);
+        const count = Math.round(ramp(t, 0.4, 3.4) * SUBJECTS);
         return (
           <>
             <div className="bx-layer bx-panel bx-tt" style={depth(0)}>
@@ -150,7 +153,7 @@ export function TrainersItem() {
               <span className="bx-label">Subjects this term</span>
               <span className="bx-tt__num">
                 {count}
-                {count === 30 ? "+" : ""}
+                {count === SUBJECTS ? "+" : ""}
               </span>
             </div>
 

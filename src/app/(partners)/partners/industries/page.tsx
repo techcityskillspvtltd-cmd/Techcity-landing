@@ -24,6 +24,7 @@ const storyFor = (name: string) => {
 const entries: DirectoryEntry[] = industry.map((p) => ({
   name: p.name,
   logo: p.src,
+  short: p.short,
   eyebrow: [p.detail, p.founded && `Since ${p.founded}`].filter(Boolean).join(" · "),
   fact: p.fact,
   group: p.group,

@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/icons";
 import type { ProductId } from "@/components/product-logo";
 import { productUrl } from "@/lib/products";
-import { signupUrl } from "@/lib/site";
+import { figures, signupUrl } from "@/lib/site";
 
 export type NavItem = {
   label: string;
@@ -84,7 +84,7 @@ export const partnerNav: NavConfig = {
         {
           title: "For students",
           items: [
-            { label: "Trainers for students", icon: "trainer", description: "30+ subjects on campus", href: "/programs/trainers" },
+            { label: "Trainers for students", icon: "trainer", description: `${figures.subjects} subjects on campus`, href: "/programs/trainers" },
             { label: "Placement preparation", icon: "target", description: "Interviews and drills", href: "/programs/placement-preparation" },
             { label: "Student placement", icon: "briefcase", description: "Campus to first role", href: "/programs/student-placement" },
             { label: "Workshops", icon: "calendar", description: "Hands-on, led by engineers", href: "/programs/workshops" },
