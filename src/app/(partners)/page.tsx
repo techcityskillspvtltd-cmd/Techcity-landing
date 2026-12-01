@@ -8,7 +8,7 @@ import { ProgramBento } from "@/components/program-bento";
 import { ProductScroll } from "@/components/product-scroll";
 import { TestimonialsGrid } from "@/components/testimonials-grid";
 import { PartnersCloud } from "@/components/partners-cloud";
-import { ProjectsGlobe } from "@/components/projects-globe";
+import { GlobeSection } from "@/components/projects-page";
 import { container } from "@/lib/layout";
 import { projects } from "@/lib/projects";
 import { figures, site } from "@/lib/site";
@@ -72,24 +72,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="projects" className="projects-section scroll-mt-20">
-        <div className={`${container} flex flex-col border-x border-b border-line md:min-h-[min(84svh,760px)]`}>
-          <div className="flex flex-col gap-6 px-5 pt-12 pb-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pt-14 sm:pb-10">
-            <h2 className="max-w-[760px] text-[clamp(24px,2.6vw,32px)] leading-[1.25] font-normal tracking-[-0.02em] text-text">
-              Learning in action, on campus.{" "}
-              <span className="text-text-muted">
-                {projects.length} programs in {new Set(projects.map((p) => p.city)).size} cities, each run inside the
-                college&apos;s own timetable.
-              </span>
-            </h2>
-            <Link href="/projects" className="btn btn-secondary btn-lg shrink-0 self-start shadow-[var(--shadow-btn)] sm:self-auto">
-              All projects
-              <HoverArrow />
-            </Link>
-          </div>
-          <ProjectsGlobe />
-        </div>
-      </section>
+      <GlobeSection
+        id="projects"
+        lead="Learning in action, on campus."
+        rest={`${projects.length} programs in ${new Set(projects.flatMap((p) => (p.city ? [p.city] : []))).size} cities, each run inside the college's own timetable.`}
+      >
+        <Link href="/projects" className="btn btn-secondary btn-lg shrink-0 self-start shadow-[var(--shadow-btn)] sm:self-auto">
+          All projects
+          <HoverArrow />
+        </Link>
+      </GlobeSection>
 
       <section id="partners" className="scroll-mt-20">
         <div className={`${container} border-x border-b border-line`}>

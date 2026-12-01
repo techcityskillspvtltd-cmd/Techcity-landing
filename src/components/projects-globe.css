@@ -1,0 +1,196 @@
+/* ---------------------------------------------------------------
+   Projects globe section (components/projects-globe): status tabs, then
+   a panel with a ruled list of programs on the left and the revolving
+   globe on the right (the globe first, above the list, on phones).
+   --------------------------------------------------------------- */
+.pg-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.pg-globe {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+}
+.pg-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+@media (min-width: 768px) {
+  .pg-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  }
+  .pg-globe {
+    height: auto;
+    min-height: 420px;
+  }
+  .pg-list {
+    order: -1;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    scrollbar-width: thin;
+  }
+}
+@media (min-width: 1024px) {
+  .pg-panel {
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  }
+}
+.pg-list__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .pg-list__head {
+    padding: 14px 28px;
+  }
+}
+.pg-row {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  outline: none;
+  cursor: default;
+  transition: background-color 250ms var(--ease-out);
+  animation: pg-row-in 450ms var(--ease-out) both;
+}
+@media (min-width: 640px) {
+  .pg-row {
+    padding: 15px 28px;
+  }
+}
+/* The row in focus: tinted, with a navy rule on its left edge. */
+.pg-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 250ms var(--ease-out);
+}
+.pg-row:hover,
+.pg-row[data-active] {
+  background: var(--surface-subdued);
+}
+.pg-row[data-active]::before {
+  transform: none;
+}
+.pg-row:focus-visible {
+  box-shadow: inset var(--focus-ring);
+}
+.pg-row__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 999px;
+}
+.pg-row__title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--text);
+}
+.pg-row__meta {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.pg-list__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 14px 20px 18px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--bg);
+  border: 0;
+  box-shadow: var(--shadow-btn);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-out);
+}
+.pg-list__more:hover {
+  background: var(--surface-subdued);
+}
+.pg-list__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* A small chevron that turns over when the list is open. */
+.pg-list__chev {
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 250ms var(--ease-out);
+}
+.pg-list[data-expanded] .pg-list__chev {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+/* Once expanded, the button stays in reach at the foot of the scrolling list. */
+@media (min-width: 768px) {
+  .pg-list[data-expanded] .pg-list__more {
+    position: sticky;
+    bottom: 14px;
+  }
+}
+@media (min-width: 640px) {
+  .pg-list__more {
+    margin: 16px 28px 20px;
+  }
+}
+@keyframes pg-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-row {
+    animation: none;
+    transition: none;
+  }
+  .pg-row::before {
+    transition: none;
+  }
+}

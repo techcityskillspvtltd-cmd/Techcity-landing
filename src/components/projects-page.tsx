@@ -133,12 +133,32 @@ export function SectionHead({ lead, rest, children }: { lead: string; rest?: str
 
 /* ------------------------------------------------------------ globe */
 
-/** The home page's globe: every status behind tabs, or one status on its own. */
-export function GlobeSection({ statuses, lead, rest }: { statuses?: ProjectStatus[]; lead: string; rest: string }) {
+/**
+ * The projects globe section, the same on the home page and the projects
+ * pages: a heading (with an optional button), the status tabs when there is
+ * more than one status, then the list and the revolving globe. Its height is
+ * fixed from md, so the list scrolls inside it rather than stretching it.
+ */
+export function GlobeSection({
+  id,
+  statuses,
+  lead,
+  rest,
+  children,
+}: {
+  id?: string;
+  statuses?: ProjectStatus[];
+  lead: string;
+  rest: string;
+  /** A button beside the heading. */
+  children?: ReactNode;
+}) {
   return (
-    <section className="projects-section">
-      <div className={`${container} flex flex-col border-x border-b border-line md:h-[min(84svh,760px)] md:min-h-[600px]`}>
-        <SectionHead lead={lead} rest={rest} />
+    <section id={id} className="projects-section scroll-mt-20">
+      <div className={`${container} flex flex-col border-x border-b border-line md:h-[min(86svh,780px)] md:min-h-[620px]`}>
+        <SectionHead lead={lead} rest={rest}>
+          {children}
+        </SectionHead>
         <ProjectsGlobe statuses={statuses} />
       </div>
     </section>

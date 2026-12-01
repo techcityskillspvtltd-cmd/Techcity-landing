@@ -1,0 +1,188 @@
+/* ---------------------------------------------------------------
+   Partners overview (/partners): the two directory tiles, the states
+   list and the story row. Same guide lines and type as the other
+   inner pages.
+   --------------------------------------------------------------- */
+
+/* Doors: two large tiles, each a link to its directory. ---------------- */
+.pt-doors {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .pt-doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pt-door {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px 20px 36px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 300ms var(--ease-out);
+}
+.pt-door:last-child {
+  border-bottom: 0;
+}
+@media (min-width: 640px) {
+  .pt-door {
+    padding: 44px 40px 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .pt-door {
+    border-bottom: 0;
+  }
+  .pt-door + .pt-door {
+    border-left: 1px solid var(--line);
+  }
+}
+.pt-door:hover {
+  background: var(--surface-subdued);
+}
+.pt-door:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+.pt-door__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pt-door__num {
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.pt-door__label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.pt-door__body {
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+.pt-door__logos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.pt-door__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 22px -18px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i) * 30ms);
+}
+.pt-door__logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.pt-door:hover .pt-door__logo {
+  transform: translateY(-3px);
+}
+.pt-door__cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* States: a ruled list, a bar for each state's share of campuses. ------- */
+.pt-states {
+  border-top: 1px solid var(--line);
+}
+.pt-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pt-state:last-child {
+  border-bottom: 0;
+}
+.pt-state__name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+.pt-state__bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  overflow: hidden;
+}
+.pt-state__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--g-navy), var(--g-periwinkle));
+}
+.pt-state__count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pt-state__list {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+@media (min-width: 1024px) {
+  .pt-state {
+    grid-template-columns: 180px minmax(0, 1fr) 110px minmax(0, 1.2fr);
+    gap: 24px;
+    padding: 18px 40px;
+  }
+  .pt-state__bar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pt-state__list {
+    grid-column: 4;
+  }
+}
+
+/* Stories: three landscape story tiles. --------------------------------- */
+.pt-stories {
+  display: grid;
+  gap: 16px;
+  padding: 0 20px 48px;
+}
+@media (min-width: 768px) {
+  .pt-stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    padding: 0 40px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-door,
+  .pt-door__logo {
+    transition: none;
+  }
+}
