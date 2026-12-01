@@ -184,7 +184,7 @@ export function TrainerCard({ person, index }: { person: Profile; index: number 
   );
 }
 
-/** A director, large: portrait, role badge, focus, the first line of the bio and a link to the profile. */
+/** A director, large: portrait, role badge, experience and city, the first line of the bio and a link to the profile. */
 export function DirectorCard({ person, index }: { person: Profile; index: number }) {
   return (
     <Link href={`/company/team/${person.slug}`} className="tm-lead group">
@@ -201,12 +201,8 @@ export function DirectorCard({ person, index }: { person: Profile; index: number
           {person.role}
         </span>
         <span className="mt-4 text-[clamp(26px,2.4vw,34px)] leading-[1.1] font-normal tracking-[-0.03em] text-text">{person.name}</span>
-        <span className="mt-3 flex flex-wrap gap-2">
-          {person.subjects.map((s) => (
-            <span key={s} className="tm-chip">
-              {s}
-            </span>
-          ))}
+        <span className="mt-2 text-[14px] text-text-muted">
+          {[person.experience && `${person.experience} of experience`, person.location].filter(Boolean).join(" · ")}
         </span>
         <span className="mt-5 text-[15px] leading-[1.7] text-text-soft">{person.description[0]}</span>
         <span className="mt-6 inline-flex items-center text-[15px] font-medium text-accent">
@@ -231,7 +227,7 @@ export function ProfileView({ person, more }: { person: Profile; more: Profile[]
   const facts: { label: string; value: ReactNode }[] = [
     { label: "Experience", value: person.experience ?? missing },
     {
-      label: person.director ? "Focus" : "Subjects",
+      label: "Subjects",
       value: person.subjects.length ? (
         <span className="flex flex-wrap gap-1.5">
           {person.subjects.map((s) => (

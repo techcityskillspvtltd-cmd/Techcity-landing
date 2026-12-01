@@ -19,8 +19,8 @@ import { cityLoadedBefore, EASE_OUT, markCityReady, startIntro, useIntro } from 
  * MAX_WAIT so a slow or failed WebGL start never strands anyone.
  */
 
-const MIN_SHOW = 1300; // long enough for the towers and name to finish building
-const MAX_WAIT = 9000;
+const MIN_SHOW = 900; // long enough for the towers and name to build
+const MAX_WAIT = 4000; // past this the page shows and the city fades in when it is ready
 
 /* Each tower is the same mark image cut to one building (percent of the mark's box). */
 const towers = [

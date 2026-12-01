@@ -39,8 +39,8 @@ const chapters: Chapter[] = [
   },
   {
     title: "Two founders, one gap",
-    body: "Gunjan Soam saw it from the technical side, building tracks and finding trainers who could teach them. Together they started TechCity Skills to close that gap from inside the college, not after it.",
-    note: "Deepak runs training and operations. Gunjan runs technology, hiring and the trainers.",
+    body: "Gunjan Soam saw it from the technical side. Together they started TechCity Skills to close that gap from inside the college, not after it.",
+    note: "Two co-founders who still teach, and still meet every new batch.",
     image: {
       src: "/story/chapters/2.webp",
       alt: "Two people lay planks across a gap between a college and an industrial city, building a bridge.",

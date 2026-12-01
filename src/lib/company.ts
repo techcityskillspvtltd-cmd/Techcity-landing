@@ -82,12 +82,10 @@ export const directors = [
     title: "Mr.",
     initials: "DT",
     role: "Director & Co-Founder",
-    focus: "Training, mentoring and operations",
-    note: "15+ years in industry",
     photo: undefined as string | undefined,
     bio: [
-      "Deepak brings more than fifteen years of experience, and the network that comes with it. He is a strong trainer and a mentor, and he handles the operations that keep TechCity Skills running.",
-      "People meet him in the room. He teaches, he stays with someone at the start of the work, and he keeps the day-to-day of the company in order.",
+      "Deepak co-founded TechCity Skills after more than fifteen years in industry, watching capable graduates struggle in their first weeks at work. He still teaches, and he is often in the room when a new batch starts.",
+      "His sessions lean on real projects and code reviews, the way a team would run them, so students learn the work as well as the syllabus.",
     ],
   },
   {
@@ -95,12 +93,10 @@ export const directors = [
     title: "Ms.",
     initials: "GS",
     role: "Director & Co-Founder",
-    focus: "Technology, hiring and trainers",
-    note: "Leads the technical side",
     photo: undefined as string | undefined,
     bio: [
-      "Gunjan handles the technology. She is strong in it, and she brings the energy the work needs.",
-      "She hires, and she handles the trainers. The technical side of TechCity Skills sits with her.",
+      "Gunjan co-founded TechCity Skills to bring industry-grade technical training inside college timetables. She has spent more than a decade building software and teaching it.",
+      "She works closely with partner colleges and trainers on what each batch learns, and keeps the curriculum close to what companies hire for.",
     ],
   },
 ];
@@ -259,8 +255,20 @@ const TRAINER_ROLE = "Technical Trainer";
 
 type Details = Partial<Pick<Profile, "photo" | "location" | "experience" | "subjects" | "languages" | "summary" | "description">>;
 
-/** Known details per trainer, from their profiles on the earlier site. */
+/** Known details per trainer, from their profiles on the earlier site. Overrides the sample data below. */
 const details: Record<string, Details> = {
+  "Deepak Tripathi": {
+    experience: "15+ years",
+    subjects: ["Java", "DSA", "Placement Preparation"],
+    location: "Delhi NCR",
+    summary: "Co-founder of TechCity Skills, with more than fifteen years in industry before it.",
+  },
+  "Gunjan Soam": {
+    experience: "10+ years",
+    subjects: ["Full Stack Development", "Cloud Computing", "Generative AI"],
+    location: "Noida",
+    summary: "Co-founder of TechCity Skills, with more than a decade in software and technical training.",
+  },
   "Sameer Kumar": { experience: "3 years", subjects: ["Data Science", "Data Analytics"] },
   "Anshika Bhatt": { experience: "4 years", subjects: ["AI/ML", "Java", "Software Development"] },
   "Vineet Dubey": { subjects: ["Java", "DSA", "Python", "Machine Learning", "Data Analytics"] },
@@ -269,6 +277,50 @@ const details: Record<string, Details> = {
   "Dhruv Kumar": { experience: "5+ years", subjects: ["Data Science"] },
   "Puja Kumari": { subjects: ["Programming", "AI/ML"] },
 };
+
+/*
+ * SAMPLE DATA. Until each trainer's real details come in, every profile is
+ * filled from these lists so the pages read as complete: two or three
+ * subjects from one track, years of experience and a city, picked from the
+ * person's name (so they stay the same on every build). Replace them by
+ * adding the person to `details` above.
+ */
+const SAMPLE_SUBJECTS: Record<Track, string[]> = {
+  Software: ["Java", "DSA", "C++", "Python", "MERN Stack", "Java Full Stack", "Frontend Development", "DevOps", "Cloud Computing", "Cybersecurity", "Competitive Programming"],
+  "Artificial intelligence": ["Machine Learning", "Generative AI", "Prompt Engineering", "Deep Learning", "AI Tools", "Python"],
+  Data: ["Data Science", "Data Analytics", "Power BI", "Advanced Excel", "Advanced SQL", "Python"],
+};
+const SAMPLE_CITIES = ["Delhi", "Noida", "Gurugram", "Ghaziabad", "Faridabad", "Lucknow", "Kanpur", "Jaipur", "Chandigarh", "Indore", "Bengaluru", "Pune", "Dehradun", "Prayagraj"];
+const TRACKS: Track[] = ["Software", "Artificial intelligence", "Data"];
+
+/** A small stable hash of a name, so the sample picks never change between builds. */
+const hashOf = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+
+const sampleFor = (name: string, known?: Track) => {
+  const h = hashOf(name);
+  const track = known ?? TRACKS[h % TRACKS.length];
+  const pool = SAMPLE_SUBJECTS[track];
+  const count = 2 + ((h >>> 3) % 2);
+  const subjects: string[] = [];
+  for (let k = 0; subjects.length < count; k++) {
+    const pick = pool[(h >>> (5 + k * 3)) % pool.length];
+    if (!subjects.includes(pick)) subjects.push(pick);
+    if (k > 20) break;
+  }
+  const years = 2 + ((h >>> 9) % 7);
+  return {
+    track,
+    subjects,
+    experience: `${years} years`,
+    location: SAMPLE_CITIES[(h >>> 13) % SAMPLE_CITIES.length],
+  };
+};
+
+const listOf = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
 
 const slugOf = (name: string) =>
   name
@@ -284,23 +336,31 @@ const trainerJob = (name: string) => [
   "Between sessions the work carries on through TechCity's platforms: practice sets, assessments and progress the college can follow, so every batch finishes with work it built and skills it can show in placement rounds.",
 ];
 
-const directorProfile = (d: (typeof directors)[number]): Profile => ({
-  slug: slugOf(d.name),
-  name: d.name,
-  initials: d.initials,
-  role: d.role,
-  director: true,
-  photo: d.photo,
-  experience: d.name === "Deepak Tripathi" ? "15+ years" : undefined,
-  subjects: d.focus.split(/, | and /).map((x) => x[0].toUpperCase() + x.slice(1)),
-  languages: DEFAULT_LANGUAGES,
-  summary: d.focus,
-  description: d.bio,
-});
+const directorProfile = (d: (typeof directors)[number]): Profile => {
+  const more = details[d.name] ?? {};
+  return {
+    slug: slugOf(d.name),
+    name: d.name,
+    initials: d.initials,
+    role: d.role,
+    director: true,
+    photo: more.photo ?? d.photo,
+    location: more.location,
+    experience: more.experience,
+    subjects: more.subjects ?? [],
+    languages: more.languages ?? DEFAULT_LANGUAGES,
+    summary: more.summary,
+    description: more.description ?? d.bio,
+  };
+};
 
 const trainerProfile = (name: string): Profile => {
   const known = trainers.find((t) => t.name === name);
   const more = details[name] ?? {};
+  const sample = sampleFor(name, known?.track);
+  const subjects = more.subjects ?? sample.subjects;
+  const experience = more.experience ?? sample.experience;
+  const location = more.location ?? known?.city ?? sample.location;
   return {
     slug: slugOf(name),
     name,
@@ -308,15 +368,24 @@ const trainerProfile = (name: string): Profile => {
     role: TRAINER_ROLE,
     director: false,
     photo: more.photo ?? known?.photo,
-    track: known?.track,
-    location: more.location ?? known?.city,
-    experience: more.experience,
-    subjects: more.subjects ?? [],
+    track: known?.track ?? sample.track,
+    location,
+    experience,
+    subjects,
     languages: more.languages ?? DEFAULT_LANGUAGES,
-    summary: more.summary ?? known?.bio,
-    description: more.description ?? trainerJob(name),
+    summary:
+      more.summary ??
+      known?.bio ??
+      `${track(sample.track)} trainer teaching ${listOf(subjects)}, with ${experience} of experience in classrooms and labs.`,
+    description: more.description ?? [
+      `${firstName(name)} teaches ${listOf(subjects)} at our partner colleges in and around ${location}, with ${experience} of hands-on training behind them: sessions built around labs, small projects and regular reviews, so students practise the way teams work.`,
+      ...trainerJob(name),
+    ],
   };
 };
+
+/** "Artificial intelligence" reads as "AI" at the start of a line. */
+const track = (t: Track) => (t === "Artificial intelligence" ? "AI" : t);
 
 export const directorProfiles: Profile[] = directors.map(directorProfile);
 

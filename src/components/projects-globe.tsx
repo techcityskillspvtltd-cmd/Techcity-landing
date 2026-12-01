@@ -291,7 +291,14 @@ export function ProjectsGlobe({ statuses = ALL_STATUSES }: { statuses?: ProjectS
 
     let raf = 0;
     let inView = false;
+    let drawnAt = 0;
     const frame = (time: number) => {
+      // 30 fps is plenty for a slow globe and halves the drawing work.
+      if (time - drawnAt < 31) {
+        raf = inView && !reduceMotion ? requestAnimationFrame(frame) : 0;
+        return;
+      }
+      drawnAt = time;
       const dt = Math.min(0.1, (time - last) / 1000);
       last = time;
       const focus = hoveredRef.current;

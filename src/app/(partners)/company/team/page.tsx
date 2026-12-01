@@ -66,7 +66,7 @@ export default function Page() {
         <div className={`${container} border-x border-b border-line`}>
           <SectionHead
             lead={`${figures.trainers} trainers.`}
-            rest={`Practitioners who teach inside our partner colleges. Meet ${trainerProfiles.length} of them; open a card for the full profile.`}
+            rest="Practitioners who teach inside our partner colleges."
           >
             <Link href="/company/careers" className="btn btn-secondary btn-lg shrink-0 self-start shadow-[var(--shadow-btn)] sm:self-auto">
               Join the team

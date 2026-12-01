@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, MeshReflectorMaterial } from "@react-three/drei";
+import { Environment, Lightformer, MeshReflectorMaterial, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
@@ -56,7 +56,7 @@ function Ground({ lite }: { lite: boolean }) {
         <meshStandardMaterial color="#F1F2F5" roughness={0.45} metalness={0.1} />
       ) : (
         <MeshReflectorMaterial
-          resolution={1024}
+          resolution={512}
           blur={[500, 160]}
           mixBlur={1}
           mixStrength={0.9}
@@ -242,6 +242,37 @@ function FirstFrames({ count, onReady }: { count: number; onReady?: () => void }
   return null;
 }
 
+/**
+ * Draws the city at a steady FPS instead of every display frame: the scene is
+ * a slow, ambient background, so 30 fps looks the same and halves the GPU
+ * work (which is what keeps scrolling smooth while the hero is on screen).
+ * Moving shadows are refreshed on every third drawn frame.
+ */
+function Ticker({ fps, run }: { fps: number; run: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const frame = useRef(0);
+  useFrame((state) => {
+    frame.current += 1;
+    if (frame.current % 3 === 0) state.gl.shadowMap.needsUpdate = true;
+  });
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0;
+    let last = 0;
+    const step = 1000 / fps;
+    const loop = (now: number) => {
+      if (now - last >= step - 2) {
+        last = now;
+        invalidate();
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [run, fps, invalidate]);
+  return null;
+}
+
 export default function CityScene({ active = true, onReady }: { active?: boolean; onReady?: () => void }) {
   const [env] = useState(() => {
     if (typeof window === "undefined") return { lite: false, still: false };
@@ -250,14 +281,24 @@ export default function CityScene({ active = true, onReady }: { active?: boolean
     return { lite, still };
   });
 
+  // Resolution steps down on its own if the device can't keep up.
+  const [dpr, setDpr] = useState<number | [number, number]>(env.lite ? [1, 1.25] : [1, 1.5]);
+
   return (
     <Canvas
       shadows={!env.lite}
-      dpr={env.lite ? [1, 1.5] : [1, 1.75]}
-      frameloop={active && !env.still ? "always" : "demand"}
+      dpr={dpr}
+      frameloop="demand"
       camera={{ fov: 32, near: 1, far: 2000, position: CAM_BASE.toArray() }}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+      onCreated={({ gl }) => {
+        // Shadows are refreshed by Ticker every third frame, not on every draw.
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
+      }}
     >
+      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      <Ticker fps={30} run={active && !env.still} />
       <FirstFrames count={env.still ? 1 : 3} onReady={onReady} />
       <City lite={env.lite} still={env.still} />
       {env.lite ? (
@@ -266,7 +307,7 @@ export default function CityScene({ active = true, onReady }: { active?: boolean
           <ToneMapping mode={ToneMappingMode.NEUTRAL} />
         </EffectComposer>
       ) : (
-        <EffectComposer multisampling={4}>
+        <EffectComposer multisampling={2}>
           <N8AO halfRes aoRadius={5} distanceFalloff={1.2} intensity={2.2} color="#8C96C4" quality="medium" />
           <Bloom mipmapBlur intensity={0.5} luminanceThreshold={1.6} luminanceSmoothing={0.3} radius={0.6} />
           <TiltShift2 blur={0.1} taper={0.6} start={[0, 0.5]} end={[1, 0.5]} samples={8} />

@@ -71,10 +71,19 @@ function kindOf(el: Element): Kind | null {
 }
 
 /**
- * React has taken over this node (hydrated it). Until then its attributes
- * must match the server HTML, so the scan leaves it alone and retries.
+ * Safe to touch: React has hydrated this node, or it sits inside HTML that
+ * React set from a string (dangerouslySetInnerHTML) and will never hydrate.
+ * Anything else (a streamed section still waiting to hydrate) must keep its
+ * server attributes untouched, so the scan leaves it and comes back later.
  */
-const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
+const ready = (el: Element) => {
+  if (Object.keys(el).some((k) => k.startsWith("__reactFiber$"))) return true;
+  for (let a = el.parentElement; a; a = a.parentElement) {
+    const key = Object.keys(a).find((k) => k.startsWith("__reactProps$"));
+    if (key) return !!(a as unknown as Record<string, { dangerouslySetInnerHTML?: unknown }>)[key]?.dangerouslySetInnerHTML;
+  }
+  return false;
+};
 
 const clear = (el: HTMLElement) => {
   el.style.removeProperty("opacity");
@@ -108,7 +117,7 @@ export function ScrollReveal() {
     let queue: { el: HTMLElement; kind: Kind }[] = [];
     let flushing = 0;
     let retry = 0;
-    let retries = 0; // after ~3s, also take nodes React never hydrates (HTML set from a string)
+    let retries = 0; // backs off while streamed sections hydrate
 
     // Elements that come into view together arrive as a stagger, in reading order.
     const flush = () => {
@@ -123,7 +132,18 @@ export function ScrollReveal() {
       queue = [];
     };
 
-    const scan = () => {
+    /** Candidates in the whole page, or only within the given newly added nodes. */
+    const candidates = (roots?: Element[]): HTMLElement[] => {
+      if (!roots) return Array.from(document.querySelectorAll<HTMLElement>(CANDIDATES));
+      const found = new Set<HTMLElement>();
+      for (const r of roots) {
+        if (r.matches(CANDIDATES)) found.add(r as HTMLElement);
+        r.querySelectorAll<HTMLElement>(CANDIDATES).forEach((el) => found.add(el));
+      }
+      return Array.from(found);
+    };
+
+    const scan = (roots?: Element[]) => {
       for (const [el, stop] of watching) {
         if (!el.isConnected) {
           stop();
@@ -134,9 +154,9 @@ export function ScrollReveal() {
       const vh = window.innerHeight;
       let intro = 0;
       let waiting = false;
-      document.querySelectorAll<HTMLElement>(CANDIDATES).forEach((el) => {
+      candidates(roots).forEach((el) => {
         if (el.dataset.rv) return;
-        if (retries < 40 && !hydrated(el)) {
+        if (!ready(el)) {
           waiting = true;
           return;
         }
@@ -175,21 +195,36 @@ export function ScrollReveal() {
       window.clearTimeout(retry);
       if (waiting) {
         retries += 1;
-        retry = window.setTimeout(scan, 80);
+        retry = window.setTimeout(() => scan(), Math.min(80 * 1.25 ** retries, 600));
+      } else {
+        retries = 0;
       }
     };
 
     scan();
     root.setAttribute("data-rv-on", ""); // keep hiding hero copy on pages reached by client navigation
 
-    // New pages (client navigation), streamed sections and filtered lists come in as new nodes.
+    // New pages (client navigation), streamed sections and filtered lists come in
+    // as new nodes; only those are checked. Animated zones the reveal skips anyway
+    // (product scenes, marquees) change constantly and are ignored outright.
     let pending = 0;
+    let added: Element[] = [];
     const mo = new MutationObserver((records) => {
-      if (pending) return;
-      if (!records.some((r) => Array.from(r.addedNodes).some((n) => n.nodeType === 1))) return;
+      for (const r of records) {
+        r.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          const el = n as Element;
+          if (el.closest(SKIP)) return;
+          if (!el.closest("main") && !el.querySelector("main")) return; // a new page arrives as a wrapper around <main>
+          added.push(el);
+        });
+      }
+      if (pending || !added.length) return;
       pending = window.setTimeout(() => {
         pending = 0;
-        scan();
+        const roots = added.filter((el) => el.isConnected);
+        added = [];
+        if (roots.length) scan(roots);
       }, 16);
     });
     mo.observe(document.body, { childList: true, subtree: true });
